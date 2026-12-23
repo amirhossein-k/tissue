@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087f68">
+<title>کشت‌گاه | مدیریت هوشمند اتاقک کشت</title>
+<style>
+:root{
+  --bg:#f3f7f7;--surface:#fff;--surface-2:#f7faf9;--ink:#183c38;--muted:#637c79;
+  --primary:#087f68;--primary-dark:#07584c;--primary-soft:#e2f5ee;--lime:#dceeb5;
+  --border:#e0eae8;--danger:#b84945;--danger-soft:#fceceb;--warning:#946525;
+  --warning-soft:#fff3d9;--info:#39768b;--shadow:0 3px 7px rgba(25,70,64,.025),0 12px 30px rgba(25,70,64,.035);
+  --radius:19px;--sidebar:234px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,IRANSansX,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+::selection{background:#cfe6da;color:var(--primary-dark)}
+:focus-visible{outline:3px solid #28ab8d;outline-offset:3px}
+.no-scroll{overflow:hidden}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cad7d0;border-radius:20px}
+::-webkit-scrollbar-track{background:transparent}
+.sidebar{position:fixed;z-index:40;right:0;top:0;bottom:0;width:var(--sidebar);background:#fff;border-left:1px solid var(--border);color:var(--ink);padding:25px 17px 19px;display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px 27px;border-bottom:1px solid var(--border);margin-bottom:27px}
+.brand-mark{width:47px;height:47px;flex:none;border-radius:16px 16px 6px 16px;background:linear-gradient(145deg,#13a585,#066653);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px #087f6826}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:-.7px;line-height:1.25;color:#075c4e}
+.brand-sub{font-size:10px;color:var(--muted);display:block;margin-top:4px;font-weight:400}
+.nav-caption{font-size:11px;color:#758b86;padding:0 13px;margin:0 0 11px;font-weight:600}
+.side-nav{display:grid;gap:6px}
+.nav-btn{border:0;background:transparent;color:#506d69;border-radius:13px;padding:13px;min-height:49px;display:flex;align-items:center;gap:12px;text-align:right;width:100%;transition:.2s;font-size:13px;font-weight:550}
+.nav-btn svg{flex:none}
+.nav-btn:hover{background:#eff8f5;color:var(--primary)}
+.nav-btn.active{background:var(--primary);color:white;font-weight:750;box-shadow:0 5px 12px #087f6826}
+.nav-badge{margin-right:auto;min-width:25px;height:23px;padding:0 6px;border-radius:8px;background:#e8f4f0;display:grid;place-items:center;font-size:11px;color:#08715f;font-weight:700}
+.nav-btn.active .nav-badge{background:#ffffff32;color:#fff}
+.sidebar-spacer{flex:1;min-height:27px}
+.environment{position:relative;isolation:isolate;overflow:hidden;flex:none;margin:12px 0 18px;padding:17px 14px 87px;background:linear-gradient(145deg,#0b6859,#07483f);border-radius:18px;color:#fff}
+.environment-art{position:absolute;inset:auto 0 0;width:100%;height:91px;z-index:-1}
+.environment-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:13px;font-weight:700}
+.live{display:flex;align-items:center;gap:5px;color:#d2f4db;font-size:10px;font-weight:400}
+.live:before{content:'';width:6px;height:6px;background:#b8e98a;border-radius:50%;box-shadow:0 0 0 4px #b8e98a19}
+.env-values{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.env-value{display:flex;align-items:center;gap:5px;color:#fff;font-weight:700;font-size:17px}
+.env-value small{display:block;color:#c6e6db;font-size:10px;font-weight:400}
+.env-value svg{color:#b3e6ce}
+.sidebar-footer{border-top:1px solid var(--border);padding-top:12px}
+.avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#d7eee5;color:#086754;font-size:13px;font-weight:800;flex:none}
+.top-profile{border:0;background:transparent;color:var(--ink);display:flex;align-items:center;gap:9px;text-align:right;padding:0 12px 0 0;border-right:1px solid var(--border)}
+.profile-name,.profile-role{display:block}.profile-name{font-size:12px;font-weight:700}.profile-role{font-size:10px;color:var(--muted)}
+.main-shell{margin-right:var(--sidebar);min-height:100vh}
+.topbar{height:75px;padding:0 32px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--border);background:#ffffffed;backdrop-filter:blur(15px);position:sticky;top:0;z-index:25}
+.page-ident{display:none;min-width:0}
+.page-title{font-size:16px;font-weight:800;margin:0}.page-subtitle{font-size:10px;color:var(--muted);margin-top:1px}
+.global-search{position:relative;max-width:410px;flex:1;margin-left:auto}
+.search-box{height:44px;border:1px solid #e6eeec;border-radius:13px;background:#f5f8f8;display:flex;align-items:center;gap:10px;padding:0 13px;color:#6e8982;transition:.2s}
+.search-box:focus-within{border-color:#51a68f;background:#fff;box-shadow:0 0 0 3px #087f6814}
+.search-box input{border:0;outline:0;background:transparent;min-width:0;width:100%;color:var(--ink);font-size:12px}
+.search-box input::placeholder{color:#758c86}
+.shortcut{border:1px solid #dae5e1;background:white;border-radius:6px;padding:0 8px;font-size:12px;color:#6e8880;direction:ltr}
+.top-actions{display:flex;align-items:center;gap:9px}
+.icon-btn{width:41px;height:41px;border:1px solid var(--border);background:#fff;border-radius:12px;display:grid;place-items:center;color:#536b61;transition:.2s;position:relative}
+.icon-btn:hover{border-color:#afc8bb;background:var(--primary-soft);color:var(--primary)}
+.notification-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#c47154;top:8px;right:8px;border:2px solid #fff;box-sizing:content-box}
+.mobile-menu{display:none}
+.page-content{padding:25px 32px 45px;max-width:1580px;margin:0 auto;animation:pageIn .32s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:21px}
+.page-heading h1{font-size:25px;line-height:1.45;margin:0 0 5px;letter-spacing:-.6px}
+.page-heading p{margin:0;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
+.heading-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:12px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:12px;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 5px 13px #087f6826}.heading-actions .btn-primary{min-height:47px;padding-inline:20px;font-size:13px}
+.btn-primary:hover{background:#19664c;transform:translateY(-1px)}
+.btn-secondary{background:#fff;border-color:var(--border);color:#365249}
+.btn-secondary:hover{border-color:#aac4b6;background:#fbfdfc}
+.btn-soft{background:var(--primary-soft);color:var(--primary)}
+.btn-soft:hover{background:#d8ebe0}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-danger:hover{background:#f5dcda}
+.btn-ghost{background:transparent;color:var(--primary);padding-inline:8px}
+.btn-sm{min-height:39px;padding:7px 12px;border-radius:10px;font-size:11px}
+.download-btn{height:43px;padding:8px 14px;font-size:12px;min-height:43px;color:var(--primary);background:#fff}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 21px 16px}
+.panel-title{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}.panel-title svg{color:var(--primary);flex:none}.panel-desc{font-size:11px;color:var(--muted);margin:4px 0 0}
+.text-button{border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 3px;min-height:36px;white-space:nowrap;border-radius:8px}.text-button:hover{background:var(--primary-soft)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:21px}
+.stat-card{position:relative;isolation:isolate;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;box-shadow:var(--shadow)}
+.stat-art{position:relative;width:clamp(58px,5.4vw,84px);aspect-ratio:1;flex:none;display:grid;place-items:center}
+.stat-art:before{content:'';position:absolute;inset:7% 3% 3% 7%;border-radius:50% 48% 46% 54%;background:var(--art-bg,#e3f6ed);transform:rotate(-16deg);z-index:-1}
+.stat-art>svg{width:100%;height:100%;overflow:visible}.stat-art .jar-graphic{width:73%;height:96%;transform:rotate(-8deg)}
+.stat-icon{width:45px;height:45px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.stat-icon.amber{background:#fff4df;color:#a87732}.stat-icon.blue{background:#eaf2f5;color:#557f92}
+.stat-label{color:#4e6b65;font-size:12px;font-weight:600;margin-bottom:4px}.stat-value{font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-.5px}.stat-unit{font-size:11px;font-weight:500;color:var(--muted);margin-right:5px;letter-spacing:0}
+.stat-change{font-size:10px;color:var(--muted);margin-top:5px}.stat-change.attention{color:#b45642}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(295px,1fr);gap:19px;margin-bottom:19px;align-items:stretch}
+.dashboard-rail{display:flex;flex-direction:column;gap:18px;min-width:0}.dashboard-rail>.panel:last-child{flex:1}
+.room-panel{min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.room-panel .panel-head{padding-bottom:12px}
+.room-tabs{display:flex;gap:8px;padding:2px 20px 16px;overflow-x:auto;scrollbar-width:thin}
+.room-tabs .cabinet-tab{flex:1;justify-content:center;min-height:44px;padding:8px 10px;border-radius:11px;background:#f4f8f7;color:#56726c;border-color:transparent;font-size:12px;font-weight:700;gap:8px}
+.room-tabs .cabinet-tab span{font-size:10px;font-weight:500;color:#728e86;direction:ltr}
+.room-tabs .cabinet-tab.active{color:white;background:#0b7e69;box-shadow:0 4px 8px #087f681c}.room-tabs .cabinet-tab.active span{color:#dbf6ed}
+.room-tabs .cabinet-tab:not(.active):hover{border-color:#8ec7b9;background:#e8f5f0}
+.room-stage{margin:0 20px;display:flex;flex:1;min-height:350px}
+.room-stage .cabinet-large{flex:1;display:grid;grid-template-rows:repeat(3,1fr);min-width:0}
+.room-footer{padding:17px 20px 19px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 23px;color:#526e67;font-size:11px}
+.room-footer span{display:flex;align-items:center;gap:6px}.room-footer i{width:9px;height:9px;border-radius:50%;background:var(--cap)}
+.week-panel{padding-bottom:17px}.week-panel .panel-head{padding-bottom:7px}
+.week-total{display:flex;align-items:baseline;gap:6px;margin:0 21px 12px}.week-total strong{font-size:28px;line-height:1.4;direction:ltr;color:var(--ink)}.week-total span{font-size:11px;color:var(--muted)}
+.month-total{margin:16px 19px 0;padding:12px 14px;border-radius:13px;background:#edf8f4;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.month-total-label{font-size:11px;color:#466b60}.month-total-value{font-size:18px;font-weight:800;color:#08735e;line-height:1.6}.month-total small{font-size:10px;font-weight:500;color:#54786e}
+.progress-track{height:6px;background:#e9efeb;border-radius:20px;overflow:hidden}.progress-track>span{display:block;height:100%;background:var(--primary);border-radius:20px;transition:width .4s}
+.month-total .progress-track{background:#cce8dd;margin-top:7px}.month-total .progress-track>span{background:#109777}
+.week-bars{height:133px;margin:0 19px;display:flex;align-items:flex-end;justify-content:space-between;gap:5px;direction:rtl;position:relative;isolation:isolate}
+.week-bars:before{content:'';position:absolute;z-index:-1;inset:18px 0 25px;background:repeating-linear-gradient(to bottom,#e8efed 0 1px,transparent 1px 33%);border-bottom:1px solid #e2ebe8}
+.day-bar{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.bar-value{font-size:10px;color:#53756b;white-space:nowrap;direction:ltr;transition:.2s}.day-bar.today .bar-value{color:var(--primary);font-weight:800}
+.bar-track{height:88px;width:100%;max-width:24px;display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 3px 3px;background:#f1f6f4}
+.bar-fill{width:100%;background:linear-gradient(#78cbb1,#9ed9c5);border-radius:7px 7px 3px 3px;transition:height .4s}.day-bar.today .bar-fill{background:linear-gradient(#0c9a7c,#06745f)}
+.day-label{font-size:10px;color:var(--muted);white-space:nowrap}.day-bar.today .day-label{color:var(--primary);font-weight:800}
+.recent-notes .panel-head,.recent-media .panel-head{padding-bottom:7px}.recent-notes .compact-item{min-height:59px}
+.recent-media .compact-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.recent-media .compact-item{border:0;background:#f6faf9;padding:12px;border-radius:13px}.recent-media .compact-item:hover{background:#eaf6f1}.recent-media .empty-state{grid-column:1/-1}
+.compact-list{padding:0 20px 15px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.compact-item{display:flex;align-items:center;gap:10px;padding:10px 0;border:0;border-bottom:1px solid #edf1ee;text-align:right;width:100%;min-width:0;background:transparent;color:inherit}
+.compact-item:last-child{border-bottom:0}.compact-item:hover .item-title{color:var(--primary)}
+.list-symbol{width:38px;height:38px;border-radius:12px;background:#e9f6f1;color:var(--primary);display:grid;place-items:center;flex:none}
+.item-content{flex:1;min-width:0}.item-title,.item-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-title{font-size:12px;font-weight:700}.item-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.item-meta{font-size:10px;color:var(--muted);white-space:nowrap;flex:none}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:700;white-space:nowrap}
+.badge:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.warning{background:var(--warning-soft);color:var(--warning)}.badge.danger{background:var(--danger-soft);color:var(--danger)}.badge.info{background:#eaf2f5;color:var(--info)}.badge.neutral{background:#eef1ef;color:#687a71}.badge.no-dot:before{display:none}
+.cabinet-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 16px}
+.cabinet-tab{border:1px solid var(--border);background:#fff;color:#4d6862;border-radius:12px;padding:10px 15px;min-height:44px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;transition:.2s}
+.cabinet-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 5px 12px #087f6826}
+.cabinet-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(245px,.65fr);gap:18px;align-items:start}
+.cabinet-panel{overflow:hidden}
+.cabinet-stage{padding:5px 22px 23px;background:linear-gradient(180deg,#fff,#f6f9f6)}
+.cabinet-large{border:7px solid #acc9c1;border-top:9px solid #c1d8d1;border-bottom:11px solid #96b5ae;border-radius:15px;background:#e5f2ed;box-shadow:0 5px 0 #dbe8e4,0 9px 15px #20544312,inset 0 0 0 1px #72978c;overflow:hidden}
+.shelf-row{padding:15px 10px 6px;border-bottom:9px solid #b2ccc4;position:relative;display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:7px;background:linear-gradient(180deg,#c9e3d8 0%,#effaf4 21%,#f7fcf8 64%,#e6f2ec 78%,#c6dcd3 79%,#e9f3ee 81%,#dcece5 100%);box-shadow:inset 8px 0 13px -9px #447b6d66,inset -8px 0 13px -9px #447b6d66,inset 0 3px 4px #487d7026}
+.shelf-row:before{content:'';position:absolute;top:3px;right:11%;left:11%;height:4px;background:#ffffed;border-radius:6px;box-shadow:0 1px 4px 2px #ffffe6cf,0 6px 16px 4px #ffffed7d}
+.shelf-row:after{content:'';position:absolute;height:3px;bottom:-8px;right:0;left:0;background:linear-gradient(90deg,#9fbfb6,#eaf5f0 14%,#eaf5f0 86%,#9fbfb6);border-bottom:1px solid #94b7ac}
+.shelf-row:last-child{border-bottom:0}.shelf-row:last-child:after{display:none}
+.shelf-label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#54776e;font-weight:600}
+.shelf-label b{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#fff;color:#176e5d;font-size:15px;box-shadow:0 2px 5px #21564415}
+.shelf-label small{font-weight:400;color:#57776d;font-size:9px;direction:ltr}
+.shelf-jars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;direction:rtl;align-self:stretch;align-items:end}
+.jar-slot{min-width:0;width:100%;height:123px;border:1px solid transparent;border-radius:11px;background:transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:var(--ink);transition:.2s;padding:2px 1px}
+.jar-slot:not(.empty-slot):before{content:'';position:absolute;width:72%;max-width:68px;height:9px;border-radius:50%;background:#37695d30;filter:blur(2px);bottom:20px}
+button.jar-slot:hover{background:#ffffff8c;border-color:#a9c5b6;transform:translateY(-2px);box-shadow:0 6px 13px #264c3b12}
+.jar-graphic{width:74px;max-width:100%;height:98px;flex:none;position:relative;filter:drop-shadow(1px 3px 2px #155d4a18)}.jar-graphic svg{width:100%;height:100%;overflow:visible}
+.jar-code{font-size:10px;direction:ltr;font-family:Arial,Tahoma,sans-serif;font-weight:700;color:#375f56;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;letter-spacing:.4px;margin-top:2px;padding:1px 6px;background:#ffffffba;border-radius:5px}
+.contaminated .jar-code{background:#ffe5df;color:#a74438}
+.empty-slot{height:87px;align-self:center;justify-self:center;justify-content:center;width:76%;max-width:63px;border:1.5px dashed #9cbeb1;background:#ffffff47;color:#6c9a8d;gap:4px;border-radius:12px}
+.empty-slot span{font-size:9px}.empty-slot svg{opacity:.9}.empty-slot:hover{color:var(--primary)}
+.room-stage .jar-slot{height:102px}.room-stage .jar-graphic{height:79px;width:62px}.room-stage .empty-slot{height:69px;max-width:52px}.room-stage .empty-slot span{display:none}
+.room-stage .shelf-row{padding-top:12px;padding-bottom:5px}.room-stage .shelf-label small{display:none}.room-stage .shelf-jars{align-items:center}
+.cabinet-side{padding-bottom:17px}
+.capacity-summary{margin:0 19px 17px;background:#f3f7f4;border-radius:14px;padding:15px}
+.capacity-top{display:flex;align-items:end;justify-content:space-between;margin-bottom:9px}.capacity-number{font-size:23px;font-weight:800}.capacity-number small{font-size:10px;color:var(--muted);font-weight:400}.capacity-percent{font-size:10px;color:var(--primary);font-weight:700}
+.shelf-summary{padding:0 20px;display:grid;gap:13px}
+.shelf-summary-row{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
+.shelf-summary-name{font-size:10px;font-weight:700}.shelf-summary-count{font-size:9px;color:var(--muted)}.shelf-summary-row .progress-track{grid-column:1/-1}
+.cabinet-side .btn{width:calc(100% - 40px);margin:19px 20px 0}
+.summary-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.summary-card{padding:17px 19px;background:#fff;border:1px solid var(--border);border-radius:17px}
+.summary-card-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;margin-bottom:5px}.summary-card-value{font-size:22px;font-weight:800}.summary-card-note{font-size:9px;color:var(--muted);margin-top:3px}
+.time-panel{overflow:hidden}
+.time-toolbar{padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--border)}
+.week-navigator{display:flex;align-items:center;gap:10px}.week-range{font-size:12px;font-weight:800;min-width:195px;text-align:center}.week-month{font-size:9px;color:var(--muted);font-weight:400;display:block}
+.nav-arrow{width:33px;height:33px;border:1px solid var(--border);border-radius:9px;background:#fff;display:grid;place-items:center;color:#60766b}.nav-arrow:hover{background:var(--primary-soft)}
+.autosave{font-size:9px;color:#779087;display:flex;align-items:center;gap:6px}.autosave:before{content:"";width:6px;height:6px;border-radius:50%;background:#67a184}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right}
+th{font-size:9px;font-weight:600;color:#7d8f85;background:#fafcfb;padding:11px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid #edf2ee;font-size:11px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fcfdfc}
+.time-table{min-width:790px}.time-table th:first-child,.time-table td:first-child{padding-right:22px}
+.day-cell{display:flex;align-items:center;gap:10px;min-width:115px}.day-name{font-weight:750}.day-date{font-size:9px;color:var(--muted);display:block}.today-pill{font-size:7px;color:var(--primary);background:var(--primary-soft);padding:1px 5px;border-radius:5px;margin-right:5px}
+.time-input{direction:ltr;text-align:center;width:119px;border:1px solid #dce6df;border-radius:10px;padding:7px 9px;background:#fff;color:#2c4a3e;font-size:11px;outline:0;transition:.2s}
+.time-input:focus{border-color:#72a48f;box-shadow:0 0 0 3px rgba(34,119,90,.08)}.time-input.invalid{border-color:var(--danger);background:#fff8f7}
+.daily-total{font-weight:750;color:#285c47;white-space:nowrap}.daily-total.empty{font-weight:400;color:#a1aea7}.overnight-label{display:block;color:#8b9b92;font-size:8px;font-weight:400}.time-error{color:var(--danger);font-size:9px;white-space:nowrap}
+.time-footer{padding:14px 20px;background:#fafcfb;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:9px}
+.time-footer strong{color:var(--ink)}
+.media-stats{grid-template-columns:repeat(3,1fr)}
+.media-layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.media-list-panel{overflow:hidden}.panel-search{padding:0 16px 13px}.panel-search .search-box{height:38px}
+.media-list{padding:0 11px 12px;display:grid;gap:6px;max-height:560px;overflow-y:auto}
+.media-list-item{width:100%;border:1px solid transparent;background:transparent;border-radius:13px;padding:12px;text-align:right;display:flex;align-items:center;gap:11px;color:inherit;transition:.2s}
+.media-list-item:hover{background:#f6f9f6}.media-list-item.active{background:var(--primary-soft);border-color:#d5e7dc}
+.media-symbol{width:41px;height:41px;border-radius:12px;background:#edf3df;color:#617c37;display:grid;place-items:center;flex:none}.media-list-item.active .media-symbol{background:#fff}
+.media-list-name{font-size:11px;font-weight:750}.media-list-label{font-size:8px;color:var(--muted);direction:ltr;text-align:right;margin-top:2px}.media-list-amount{margin-right:auto;text-align:left;font-size:9px;color:#627c6e;white-space:nowrap}
+.media-detail{overflow:hidden;min-height:470px}
+.media-detail-hero{padding:22px;background:linear-gradient(135deg,#f2f7ef,#fafcf9);border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.media-title-wrap{display:flex;gap:13px}.media-big-symbol{width:52px;height:52px;border-radius:16px;background:#fff;color:var(--primary);display:grid;place-items:center;box-shadow:0 5px 15px rgba(41,72,57,.06)}
+.media-detail h2{font-size:17px;margin:0 0 4px}.media-detail-date{font-size:9px;color:var(--muted)}
+.media-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.media-numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 22px 0}.media-number{border:1px solid var(--border);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:11px}.media-number-icon{width:35px;height:35px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}.media-number strong{display:block;font-size:17px}.media-number span{font-size:9px;color:var(--muted)}
+.ingredients{padding:19px 22px 22px}.ingredients h3{font-size:12px;margin:0 0 10px}.ingredients table td,.ingredients table th{padding:10px 12px}.ingredient-index{width:25px;height:25px;border-radius:8px;background:#f0f4f1;display:grid;place-items:center;font-size:9px;color:#6b8175}.ingredient-amount{direction:ltr;text-align:right;font-weight:700}.media-notes{margin-top:16px;background:#faf8f1;border:1px solid #f0eadb;border-radius:12px;padding:11px 13px;color:#776c51;font-size:10px;white-space:pre-wrap}
+.obs-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:18px;align-items:start}
+.obs-editor{padding:21px;position:sticky;top:103px}.obs-editor h2{font-size:15px;margin:0 0 3px}.obs-editor>p{font-size:9px;color:var(--muted);margin:0 0 18px}
+.obs-list-panel{overflow:hidden}.obs-list{padding:0 18px 18px;display:grid;gap:10px}
+.obs-card{border:1px solid var(--border);border-radius:14px;padding:14px 15px;background:#fff;transition:.2s;cursor:pointer}.obs-card:hover{border-color:#aac6b7}.obs-card.active{border-color:#86ad99;box-shadow:0 0 0 3px rgba(34,119,90,.06)}
+.obs-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.obs-card-date{font-size:9px;color:var(--muted)}.obs-card h3{font-size:12px;margin:0 0 5px}.obs-card p{font-size:10px;color:#667c71;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.obs-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:11px}.linked-jar{font-size:8px;color:#738a7e;display:flex;align-items:center;gap:4px}
+.field{display:block;min-width:0}.field>span,.field-label{display:block;font-size:10px;font-weight:650;color:#526a5e;margin-bottom:6px}.field input,.field select,.field textarea,.control{width:100%;border:1px solid #dce5df;border-radius:11px;background:#fff;color:var(--ink);padding:9px 11px;outline:0;transition:.2s;min-height:41px;font-size:11px}
+.field textarea{resize:vertical;min-height:90px;line-height:1.9}.field input:focus,.field select:focus,.field textarea:focus,.control:focus{border-color:#79a893;box-shadow:0 0 0 3px rgba(34,119,90,.07)}
+.field input.invalid,.field select.invalid,.field textarea.invalid{border-color:var(--danger);background:#fffafa}
+.field-error{display:block;color:var(--danger);font-size:8px;min-height:0;margin-top:3px}.field-error:empty{display:none}
+.field-help{display:block;color:#87978f;font-size:8px;margin-top:4px}.required{color:var(--danger)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.span-2{grid-column:1/-1}
+.form-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding-top:17px;margin-top:19px}
+.editor-form{display:grid;gap:13px}.editor-form .form-actions{margin-top:3px}
+.empty-state{text-align:center;padding:36px 20px;color:var(--muted)}.empty-state-icon{width:52px;height:52px;border-radius:16px;background:#f0f5f1;color:#86a093;display:grid;place-items:center;margin:0 auto 12px}.empty-state h3{font-size:12px;color:#4e665a;margin:0 0 5px}.empty-state p{font-size:9px;margin:0}
+.modal-backdrop,.drawer-backdrop{position:fixed;inset:0;z-index:100;background:rgba(13,38,30,.43);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;width:100%;max-width:610px;max-height:92vh;border-radius:22px;box-shadow:0 25px 80px rgba(12,38,29,.23);overflow-y:auto;animation:modalIn .23s ease}
+.modal.modal-lg{max-width:760px}.modal.modal-sm{max-width:420px}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:21px 23px 17px;border-bottom:1px solid var(--border)}
+.modal-head h2{font-size:16px;margin:0}.modal-head p{font-size:9px;color:var(--muted);margin:3px 0 0}.modal-body{padding:21px 23px}.modal .form-actions{padding:16px 23px;margin:0;background:#fafcfb}
+.drawer-backdrop{justify-content:flex-start;padding:0}
+.drawer{height:100%;width:430px;max-width:100%;background:#fff;box-shadow:20px 0 60px rgba(13,38,30,.2);overflow-y:auto;animation:drawerIn .25s ease}
+@keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
+.drawer-head{padding:20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}.drawer-head h2{font-size:14px;margin:0}.drawer-body{padding:22px}
+.jar-detail-hero{border-radius:18px;background:linear-gradient(145deg,#f1f6f2,#e8f0ea);padding:20px;display:flex;align-items:center;gap:18px}.jar-detail-hero .jar-graphic{width:85px;height:116px}.jar-detail-hero h3{font-size:17px;margin:4px 0}.jar-detail-code{font-size:10px;color:var(--muted);direction:ltr;text-align:right}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:21px 0}.detail-item{border-bottom:1px solid #edf2ee;padding-bottom:9px}.detail-item span{display:block;color:var(--muted);font-size:8px;margin-bottom:2px}.detail-item strong{font-size:10px;font-weight:700}
+.detail-notes{background:#faf9f3;border:1px solid #eee9da;border-radius:13px;padding:13px;font-size:10px;color:#6e6b57;white-space:pre-wrap;margin-bottom:18px}.drawer-actions{display:flex;gap:8px}.drawer-actions .btn{flex:1}
+.confirm-icon{width:56px;height:56px;border-radius:17px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;margin-bottom:14px}.confirm-text{font-size:11px;color:#677d72;line-height:1.9;margin:0}
+.toast{position:fixed;z-index:200;bottom:25px;left:25px;background:#173f34;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:11px 15px;display:flex;align-items:center;gap:9px;box-shadow:0 14px 35px rgba(15,43,33,.22);font-size:10px;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s;max-width:calc(100vw - 30px)}
+.toast.show{opacity:1;transform:none}.toast.error{background:#8d443f}.toast svg{color:#d8ecad;flex:none}
+.search-results{position:absolute;top:49px;right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 15px 40px rgba(24,54,45,.13);padding:7px;z-index:70;max-height:370px;overflow-y:auto}
+.search-results[hidden]{display:none}.search-result{width:100%;border:0;background:#fff;border-radius:10px;padding:9px;display:flex;align-items:center;gap:10px;text-align:right;color:inherit}.search-result:hover{background:#f2f7f3}.search-result-icon{width:31px;height:31px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}.search-result-title{font-size:10px;font-weight:700}.search-result-sub{font-size:8px;color:var(--muted)}.search-empty{padding:20px;text-align:center;font-size:10px;color:var(--muted)}
+.popover{position:absolute;top:53px;left:0;width:310px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 50px rgba(24,54,45,.15);z-index:70;padding:9px}.popover[hidden]{display:none}.popover-title{font-size:11px;font-weight:800;padding:8px 9px}.notification-item{padding:10px;display:flex;gap:10px;border-radius:10px}.notification-item:hover{background:#f7faf7}.notification-item .list-symbol{width:33px;height:33px}.notification-item p{font-size:9px;margin:0;color:#60766b}.notification-item strong{font-size:10px;display:block;color:var(--ink);margin-bottom:2px}
+.ingredient-editor{display:grid;gap:8px}.ingredient-row{display:grid;grid-template-columns:minmax(140px,1.6fr) minmax(80px,.7fr) minmax(85px,.7fr) 34px;gap:8px;align-items:center}.ingredient-row input,.ingredient-row select{width:100%;border:1px solid #dce5df;border-radius:10px;padding:8px 9px;font-size:10px;min-height:38px;outline:0}.ingredient-row input:focus,.ingredient-row select:focus{border-color:#79a893}.remove-ingredient{width:34px;height:34px;border:0;border-radius:9px;background:#f8eeed;color:var(--danger);display:grid;place-items:center}
+.settings-section{border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:11px}.settings-section h3{font-size:11px;margin:0 0 4px}.settings-section p{font-size:9px;color:var(--muted);margin:0 0 11px}.settings-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mobile-nav{display:none}
+#printArea{display:none}
+.sidebar .nav-btn:focus-visible,.room-tabs .cabinet-tab:focus-visible,.jar-slot:focus-visible{outline-offset:-3px}
+.icon-btn{flex:none}.icon-btn:disabled:hover{background:#fff;border-color:var(--border);color:#536b61}
+.field>span,.field-label,.summary-card-top,.shelf-summary-name,.media-list-name,.obs-card h3,.settings-section h3,.detail-item strong,.modal-head p,.drawer-head h2{font-size:12px}
+.field input,.field select,.field textarea,.control,.ingredient-row input,.ingredient-row select{font-size:13px;min-height:44px;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus,.ingredient-row input:focus,.ingredient-row select:focus,.time-input:focus{border-color:#249f83;box-shadow:0 0 0 3px #087f681b}
+.field-help,.field-error,.panel-desc,.summary-card-note,.media-list-label,.media-list-amount,.linked-jar,.obs-card-date,.obs-editor>p,.detail-item span,.day-date,.time-footer,.settings-section p,.search-result-sub,.notification-item p,.autosave,.week-month{font-size:11px}
+.detail-notes,.obs-card p,.media-notes,.confirm-text,.search-result-title,.notification-item strong,.toast,.ingredients h3,.media-detail-date,.media-number span{font-size:12px}
+.media-list-name,.media-list-label{display:block}.media-list-item,.media-title-wrap,.media-list-item>span:nth-child(2),.jar-detail-hero>div,.detail-item{min-width:0;overflow-wrap:anywhere}
+.media-title-wrap .badge{white-space:normal;overflow-wrap:anywhere}.media-big-symbol{flex:none}.media-list-item.active,.obs-card.active{background:#ecf9f4;border-color:#78bca7;box-shadow:inset -3px 0 var(--primary)}
+.obs-editor h2,.modal-head h2,.drawer-head h2{font-size:17px}.modal-head,.drawer-head{background:#f8fbfa;align-items:center}.modal .form-actions{background:#f8fbfa;position:sticky;bottom:0;z-index:1}.modal,.drawer{overscroll-behavior:contain}
+.drawer-backdrop{justify-content:flex-end}.jar-detail-hero{background:linear-gradient(125deg,#d8f0e6,#f1faf6);border:1px solid #d7ebe3}.jar-detail-hero .jar-graphic{width:99px;height:128px}.jar-detail-code{font-size:13px}.detail-item strong{line-height:1.9}.drawer-body{overflow-wrap:anywhere}
+.time-input{font-size:13px;min-height:43px;padding:7px;width:128px}.time-table{min-width:750px}.time-table td,.time-table th{padding-inline:12px}.time-table td{font-size:12px}.time-table th,.ingredients th{font-size:11px}.time-table .icon-btn,.obs-card .icon-btn,.media-actions .icon-btn{min-width:40px;min-height:40px}.time-table .time-error{font-size:11px}.nav-arrow{min-width:41px;height:41px}.week-navigator{gap:8px}.today-pill{font-size:9px}.time-footer{flex-wrap:wrap}
+.time-row:has(.today-pill){background:#f5fbf8}.daily-total{color:var(--primary)}.overnight-label{font-size:10px}.form-actions{flex-wrap:wrap}
+@media(max-width:1250px){
+  :root{--sidebar:211px}.sidebar{padding-inline:13px}.topbar,.page-content{padding-inline:23px}.dashboard-grid{grid-template-columns:minmax(0,1.8fr) minmax(275px,1fr);gap:15px}.stats-grid{gap:12px}.stat-card{padding:15px 13px}.stat-art{width:58px}.stat-label{font-size:11px}.stat-value{font-size:23px}.stat-change{font-size:9px}.room-stage{margin-inline:15px}.room-tabs{padding-inline:15px;gap:6px}.room-tabs .cabinet-tab{padding-inline:7px;gap:5px}.room-stage .shelf-row{padding-inline:6px;grid-template-columns:34px minmax(0,1fr);gap:3px}.shelf-jars{gap:3px}.compact-list{padding-inline:15px}.panel-head{padding-inline:16px}.room-footer{gap:8px 15px}.day-label{font-size:9px}.bar-value{font-size:9px}.week-bars{margin-inline:15px}.month-total{margin-inline:15px}.media-layout{grid-template-columns:280px minmax(0,1fr)}
+}
+@media(min-width:1001px) and (max-width:1120px){
+  .stat-art{width:48px}.stat-card{padding-inline:10px}.stat-unit{font-size:10px}.stat-label{font-size:10px}.room-tabs .cabinet-tab span{font-size:9px}.room-tabs .cabinet-tab{font-size:11px}.room-stage .shelf-label{font-size:9px}.room-stage .jar-slot{height:95px}.room-stage .jar-graphic{height:72px}.media-detail-hero{flex-wrap:wrap}.cabinet-stage{padding-inline:12px}.cabinet-workspace{grid-template-columns:minmax(0,1fr) 225px;gap:14px}
+}
+@media(max-width:1000px){
+  .sidebar{transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s;width:264px;box-shadow:-20px 0 50px #0c261d33;padding-inline:18px}.sidebar.open{transform:none;visibility:visible}.main-shell{margin-right:0}.mobile-menu{display:grid}
+  .sidebar-overlay{position:fixed;inset:0;background:#0c231c66;z-index:35;backdrop-filter:blur(2px)}
+  .cabinet-workspace{grid-template-columns:minmax(0,1fr)}.media-layout{grid-template-columns:265px minmax(0,1fr)}.media-detail-hero{flex-direction:column}.media-actions{justify-content:flex-start}.obs-layout{grid-template-columns:minmax(0,1fr)}.obs-editor{position:static;order:-1}.obs-list-panel{order:1}.topbar{gap:13px}.global-search{max-width:340px}.stat-art{width:52px}.stat-card{padding-inline:12px}
+}
+@media(max-width:880px){
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}.dashboard-rail{display:grid;grid-template-columns:1fr 1fr;gap:15px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-art{width:66px}.stat-card{padding-inline:17px}.stat-label{font-size:12px}.stat-change{font-size:10px}.recent-media .compact-list{grid-template-columns:minmax(0,1fr);gap:7px}.room-stage{min-height:0}.room-stage .shelf-row{padding-inline:12px}.room-stage .jar-slot{height:108px}.room-stage .jar-graphic{height:85px}.room-stage .empty-slot{height:71px}.top-profile>span:not(.avatar){display:none}.time-table{min-width:700px}
+}
+@media(max-width:760px){
+  .topbar{height:67px;padding:0 16px;gap:10px}.global-search{display:none}.page-ident{display:block;flex:1}.page-title{font-size:15px}.page-subtitle{font-size:10px}.top-actions{gap:7px}.download-btn{width:43px;padding:0}.download-btn>span:last-child{display:none}.top-profile{display:none}.icon-btn{min-width:43px;min-height:43px}.popover{width:min(310px,calc(100vw - 30px));left:0;max-height:65dvh;overflow:auto}
+  .page-content{padding:20px 15px calc(94px + env(safe-area-inset-bottom))}.page-heading{align-items:center;margin-bottom:17px;gap:12px}.page-heading h1{font-size:21px}.page-heading p{font-size:11px}.heading-actions .btn-primary{padding-inline:13px;min-height:44px;font-size:12px}.heading-actions .btn-secondary{padding-inline:11px}
+  .stats-grid{gap:10px;margin-bottom:16px}.stat-card{padding:13px;gap:5px}.stat-art{width:54px}.stat-value{font-size:21px}.stat-label{font-size:11px}.stat-change{display:none}.stat-unit{font-size:10px}.stats-grid .stat-unit{margin-right:3px}
+  .dashboard-rail{grid-template-columns:minmax(0,1fr)}.room-stage{margin-inline:12px}.room-tabs{padding-inline:12px}.room-footer{padding-inline:10px;gap:8px 15px}.room-stage .shelf-row{padding-inline:8px}.room-tabs .cabinet-tab{min-height:44px}.week-bars{margin-inline:22px}.day-label,.bar-value{font-size:11px}
+  .summary-cards{grid-template-columns:1fr 1fr;gap:10px}.summary-card:last-child{grid-column:1/-1}.time-toolbar{align-items:flex-start;flex-direction:column;gap:10px;padding:14px}.week-navigator{width:100%;justify-content:space-between;gap:5px}.week-range{min-width:0;font-size:11px}.time-toolbar .autosave{padding-right:3px}.time-footer{padding:14px}
+  .time-table,.time-table tbody{display:block;min-width:0;width:100%}.time-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.time-table .time-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:9px 12px;padding:14px 16px;border-bottom:1px solid var(--border);align-items:center}.time-table .time-row td{display:block;border:0;padding:0;min-width:0}.time-row td:first-child{grid-area:1/1/2/2}.time-row td:nth-child(2){display:none!important}.time-row td:nth-child(3){grid-area:2/1/3/2}.time-row td:nth-child(4){grid-area:2/2/3/4}.time-row td:nth-child(5){grid-area:1/2/2/3;text-align:left;white-space:normal}.time-row td:last-child{grid-area:1/3/2/4}.time-row td:nth-child(3):before,.time-row td:nth-child(4):before{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.time-row td:nth-child(3):before{content:'ساعت شروع'}.time-row td:nth-child(4):before{content:'ساعت پایان'}.time-input{width:100%;min-width:0;height:46px}.day-cell{min-width:0}.time-table .time-error{white-space:normal}
+  .media-layout{grid-template-columns:minmax(0,1fr)}.media-list{max-height:280px}.media-numbers{padding-inline:16px}.ingredients{padding-inline:16px}
+  .mobile-nav{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;height:calc(70px + env(safe-area-inset-bottom));background:#fffffff7;border-top:1px solid var(--border);backdrop-filter:blur(14px);align-items:center;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #163d3406}
+  .mobile-nav .nav-btn{color:#647f78;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:5px 4px;border-radius:12px;font-size:10px;min-width:50px;min-height:53px}.mobile-nav .nav-btn.active{background:var(--primary-soft);color:var(--primary);box-shadow:none}.mobile-nav .nav-badge{display:none}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom));left:15px;font-size:12px}
+  .cabinet-stage{padding-inline:12px}.shelf-row{padding-inline:6px;grid-template-columns:32px minmax(0,1fr);gap:4px}.shelf-jars{gap:3px}.jar-slot{height:105px}.jar-graphic{width:61px;height:80px}.empty-slot{height:73px}.cabinet-large{border-width:5px;border-bottom-width:8px}.empty-slot span{display:none}
+  .form-grid{grid-template-columns:minmax(0,1fr)}.span-2{grid-column:auto}.modal-backdrop{padding:0;align-items:flex-end}.modal{max-height:94dvh;border-radius:22px 22px 0 0}.modal-head,.modal-body{padding-inline:18px}.modal .form-actions{padding:13px 18px calc(13px + env(safe-area-inset-bottom))}.ingredient-row{grid-template-columns:minmax(0,1fr) 80px 75px 42px;gap:5px}.remove-ingredient{width:42px;height:42px}.drawer{width:100%}.drawer-body{padding:18px}.form-actions .btn,.drawer-actions .btn{min-height:46px}.obs-editor{padding:17px}
+}
+@media(max-width:540px){
+  .page-heading:not(.dashboard-heading){align-items:flex-start;flex-direction:column}.page-heading:not(.dashboard-heading) .heading-actions{width:100%}.heading-actions .btn-primary{flex:1}.dashboard-heading h1{font-size:20px}.dashboard-heading p{font-size:10px}.dashboard-heading .btn-primary{font-size:11px;padding-inline:11px;gap:5px}
+  .stat-card{padding:12px 10px;border-radius:15px}.stat-art{width:43px}.stat-label{font-size:10px;margin-bottom:2px}.stat-value{font-size:20px}.stat-unit{font-size:9px}.stat-card>div:first-child{min-width:0}.panel-head{padding:15px 14px 12px}.panel-title{font-size:14px}.panel-desc{font-size:10px}.text-button{font-size:10px}.room-tabs{gap:5px;padding-bottom:13px}.room-tabs .cabinet-tab{padding:5px 8px;gap:0;flex-direction:column;font-size:11px;line-height:1.55}.room-tabs .cabinet-tab span{font-size:9px}.room-panel .panel-head{padding-bottom:8px}.room-stage,.cabinet-stage .cabinet-large{min-height:0}.room-stage .shelf-row,.cabinet-stage .shelf-row{grid-template-columns:minmax(0,1fr);padding:11px 4px 4px;border-bottom-width:7px}.shelf-row:last-child{border-bottom:0}.shelf-row:after{bottom:-6px}.shelf-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.shelf-jars{gap:1px}.room-stage .jar-slot,.cabinet-stage .jar-slot{height:85px}.room-stage .jar-graphic,.cabinet-stage .jar-graphic{width:49px;height:64px}.room-stage .empty-slot,.cabinet-stage .empty-slot{height:57px;max-width:39px;width:85%}.jar-code{padding:0 4px;font-size:9px;letter-spacing:0}.jar-slot:not(.empty-slot):before{bottom:15px}.room-footer{font-size:10px;gap:8px 11px;padding:15px 8px}.room-footer i{width:7px;height:7px}.room-footer span{gap:4px}.cabinet-tabs .cabinet-tab{font-size:11px;padding-inline:12px}
+  .summary-card{padding:13px}.summary-card-value{font-size:19px}.summary-card-top{font-size:11px}.summary-card-note{font-size:10px}.media-numbers{grid-template-columns:1fr}.ingredient-row{grid-template-columns:minmax(0,1fr) 78px 42px}.ingredient-row select{grid-column:1/3;grid-row:2}.ingredient-row .remove-ingredient{grid-column:3;grid-row:1}.ingredient-row input:nth-child(2){direction:ltr}.detail-grid{gap:12px}.topbar{padding-inline:13px}.topbar .page-subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:365px){.page-content{padding-inline:10px}.stat-art{width:34px}.stat-label{font-size:9px}.stat-card{padding-inline:8px}.stat-value{font-size:18px}.room-stage{margin-inline:8px}.room-tabs{padding-inline:8px}.room-footer{gap:7px;font-size:9px}.dashboard-heading .btn-primary{padding-inline:8px}.dashboard-heading h1{font-size:18px}.week-range{font-size:10px}.time-table .time-row{padding-inline:11px;gap:8px}.page-subtitle{font-size:9px}.top-actions{gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  body.print-label>*:not(#printArea){display:none!important}
+  body.print-label #printArea{display:block!important;padding:20px;background:#fff;color:#000}
+  .print-label-card{width:90mm;min-height:55mm;border:2px solid #173f34;border-radius:8px;padding:7mm;font-family:Tahoma,Arial,sans-serif;direction:rtl;page-break-inside:avoid}
+  .print-label-head{display:flex;justify-content:space-between;border-bottom:1px solid #999;padding-bottom:4mm;margin-bottom:4mm}.print-label-card h1{font-size:18pt;margin:0}.print-label-card p{font-size:10pt;margin:2mm 0}.print-label-card table td,.print-label-card table th{color:#000;background:#fff;border:0;padding:1mm;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M15.7 26V15c0-7 4-10 12-11 .2 8-3 13-12.3 13" fill="#d9f5bd"></path><path d="M15.7 22C7 22 4 17 4 9c8 0 12 4 12 12" fill="white"></path><path d="M16 27V16l7-7M16 22l-7-8M10 27h12" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </div>
+    <div><div class="brand-name">کشت‌گاه</div><span class="brand-sub">مدیریت هوشمند اتاقک کشت</span></div>
+  </div>
+  <div class="nav-caption">فضای کاری</div>
+  <nav class="side-nav">
+    <button class="nav-btn active" data-view="dashboard"><span data-icon="dashboard"></span>داشبورد</button>
+    <button class="nav-btn" data-view="cabinets"><span data-icon="cabinet"></span>کمدها و جارها<span class="nav-badge" id="jarNavCount">۰</span></button>
+    <button class="nav-btn" data-view="time"><span data-icon="clock"></span>ساعت کاری</button>
+    <button class="nav-btn" data-view="media"><span data-icon="flask"></span>محیط‌های کشت</button>
+    <button class="nav-btn" data-view="observations"><span data-icon="note"></span>مشاهدات روزانه</button>
+  </nav>
+  <div class="sidebar-spacer"></div>
+  <div class="environment">
+    <div class="environment-head"><span>محیط اتاقک</span><span class="live">نمونه</span></div>
+    <div class="env-values">
+      <div class="env-value"><span data-icon="thermometer" data-size="19"></span><span>۲۴°<small>دما</small></span></div>
+      <div class="env-value"><span data-icon="droplet" data-size="19"></span><span>۶۸٪<small>رطوبت</small></span></div>
+    </div>
+    <svg class="environment-art" viewBox="0 0 210 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="envLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a2db96"></stop><stop offset="1" stop-color="#399779"></stop></linearGradient></defs>
+      <path d="M0 58Q43 27 100 58T210 36V100H0Z" fill="#167862"></path><path d="M0 74Q51 47 105 76T210 48V100H0Z" fill="#0a5d50"></path>
+      <g fill="#359b79"><path d="M91 99Q47 84 46 29Q92 47 91 99"></path><path d="M158 100Q125 55 146 16Q179 52 158 100"></path><path d="M154 100Q168 53 209 48Q204 89 154 100"></path></g>
+      <g fill="url(#envLeaf)"><path d="M57 100Q3 91 0 41Q48 55 57 100"></path><path d="M56 100Q24 57 37 7Q73 49 56 100"></path><path d="M57 100Q60 54 111 30Q103 83 57 100"></path><path d="M144 100Q103 89 97 57Q131 61 144 100"></path><path d="M167 100Q164 47 198 27Q200 77 167 100"></path></g>
+      <g fill="none" stroke="#c5efb0" stroke-width="1.2" opacity=".7"><path d="M56 100Q50 47 39 19M56 100Q34 69 9 51M56 100Q74 62 103 40M144 100Q127 78 104 63M167 100Q180 66 194 39"></path></g>
+      <path d="M0 100V77Q31 70 57 98Q73 69 124 83Q143 87 156 100Q183 74 210 77V100" fill="#0a4d44"></path>
+    </svg>
+  </div>
+  <div class="sidebar-footer"><button class="nav-btn" data-action="settings"><span data-icon="settings"></span>تنظیمات و پشتیبان‌گیری</button></div>
+</aside>
+<div class="main-shell">
+  <header class="topbar">
+    <button class="icon-btn mobile-menu" data-action="toggle-sidebar" aria-label="باز کردن منو"><span data-icon="menu"></span></button>
+    <div class="page-ident"><div class="page-title" id="topPageTitle">داشبورد</div><div class="page-subtitle" id="topPageSubtitle">نمای کلی اتاقک کشت</div></div>
+    <div class="global-search">
+      <div class="search-box"><span data-icon="search" data-size="17"></span><input id="globalSearch" autocomplete="off" placeholder="جست‌وجوی جار، محیط کشت یا یادداشت..." aria-label="جست‌وجوی سراسری"><span class="shortcut">/</span></div>
+      <div class="search-results" id="searchResults" hidden=""></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-secondary download-btn" data-action="download-project" title="دریافت پروژه Next.js به صورت ZIP" aria-label="دریافت پروژه Next.js به صورت ZIP"><span data-icon="download" data-size="18"></span><span>دریافت پروژه ZIP</span></button>
+      <div style="position:relative">
+        <button class="icon-btn" id="notifBtn" data-action="notifications" aria-label="اعلان‌ها"><span data-icon="bell" data-size="18"></span><i class="notification-dot"></i></button>
+        <div class="popover" id="notifPopover" hidden="">
+          <div class="popover-title">اعلان‌های اتاقک</div>
+          <div id="notificationList"></div>
+        </div>
+      </div>
+      <button class="top-profile" data-action="settings" aria-label="حساب کاربری و تنظیمات"><span class="avatar">د ر</span><span><span class="profile-name">دکتر رضایی</span><span class="profile-role">مسئول آزمایشگاه</span></span></button>
+    </div>
+  </header>
+  <main class="page-content" id="app"></main>
+</div>
+<nav class="mobile-nav" aria-label="منوی موبایل">
+  <button class="nav-btn active" data-view="dashboard"><span data-icon="dashboard" data-size="19"></span>داشبورد</button>
+  <button class="nav-btn" data-view="cabinets"><span data-icon="cabinet" data-size="19"></span>جارها</button>
+  <button class="nav-btn" data-view="time"><span data-icon="clock" data-size="19"></span>ساعت</button>
+  <button class="nav-btn" data-view="media"><span data-icon="flask" data-size="19"></span>محیط‌ها</button>
+  <button class="nav-btn" data-view="observations"><span data-icon="note" data-size="19"></span>یادداشت</button>
+</nav>
+<div id="modalRoot"></div>
+<div id="drawerRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+<script type="application/json" id="embedded-data">{"version":1,"cabinets":[{"id":"A","name":"کمد A","location":"ردیف شمالی"},{"id":"B","name":"کمد B","location":"ردیف شمالی"},{"id":"C","name":"کمد C","location":"ردیف جنوبی"},{"id":"D","name":"کمد D","location":"ردیف جنوبی"}],"jars":[{"id":"jar-1","cabinetId":"A","shelf":0,"slot":0,"code":"A-01","name":"سوسن شرقی","species":"Lilium Oriental Group","medium":"MS-BAP-01","cultureDate":"2026-12-13","passage":"P1","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-2","cabinetId":"A","shelf":0,"slot":1,"code":"A-02","name":"موز کاوندیش","species":"Musa acuminata","medium":"MS-NAA-02","cultureDate":"2026-12-10","passage":"P2","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-3","cabinetId":"A","shelf":0,"slot":2,"code":"A-03","name":"گل‌داودی سفید","species":"Chrysanthemum","medium":"VW-ORC-03","cultureDate":"2026-12-07","passage":"P3","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-4","cabinetId":"A","shelf":0,"slot":3,"code":"A-04","name":"فیکوس بنجامین","species":"Ficus benjamina","medium":"MS-BAP-01","cultureDate":"2026-12-04","passage":"P4","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-6","cabinetId":"A","shelf":1,"slot":0,"code":"A-07","name":"ارکیده فلنوپسیس","species":"Phalaenopsis","medium":"VW-ORC-03","cultureDate":"2026-11-28","passage":"P2","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-7","cabinetId":"A","shelf":1,"slot":1,"code":"A-08","name":"نعناع فلفلی","species":"Mentha piperita","medium":"MS-BAP-01","cultureDate":"2026-11-25","passage":"P3","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-8","cabinetId":"A","shelf":1,"slot":2,"code":"A-09","name":"گیاه پتوس","species":"Epipremnum aureum","medium":"MS-NAA-02","cultureDate":"2026-11-22","passage":"P4","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-9","cabinetId":"A","shelf":1,"slot":3,"code":"A-10","name":"سرو ناز","species":"Cupressus sempervirens","medium":"VW-ORC-03","cultureDate":"2026-11-19","passage":"P1","status":"contamination","notes":"لکه‌های نامنظم در سطح محیط مشاهده شد؛ نمونه جدا و برای بررسی بیشتر علامت‌گذاری شود."},{"id":"jar-10","cabinetId":"A","shelf":2,"slot":0,"code":"A-13","name":"رز مینیاتوری","species":"Rosa","medium":"MS-BAP-01","cultureDate":"2026-11-16","passage":"P2","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-11","cabinetId":"A","shelf":2,"slot":1,"code":"A-14","name":"اسطوخودوس","species":"Lavandula","medium":"MS-NAA-02","cultureDate":"2026-11-13","passage":"P3","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-12","cabinetId":"A","shelf":2,"slot":2,"code":"A-15","name":"بامبو خوش‌یمن","species":"Dracaena sanderiana","medium":"VW-ORC-03","cultureDate":"2026-11-10","passage":"P4","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-13","cabinetId":"B","shelf":0,"slot":0,"code":"B-01","name":"کالانشوئه","species":"Kalanchoe","medium":"MS-BAP-01","cultureDate":"2026-11-07","passage":"P1","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-14","cabinetId":"B","shelf":0,"slot":1,"code":"B-02","name":"سانسوریا","species":"Dracaena trifasciata","medium":"MS-NAA-02","cultureDate":"2026-11-04","passage":"P2","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-15","cabinetId":"B","shelf":0,"slot":2,"code":"B-03","name":"پپرومیا","species":"Peperomia","medium":"VW-ORC-03","cultureDate":"2026-11-01","passage":"P3","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-16","cabinetId":"B","shelf":0,"slot":3,"code":"B-04","name":"گل‌داودی زرد","species":"Chrysanthemum","medium":"MS-BAP-01","cultureDate":"2026-10-29","passage":"P4","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-17","cabinetId":"B","shelf":1,"slot":0,"code":"B-07","name":"موز داوارد","species":"Musa","medium":"MS-NAA-02","cultureDate":"2026-10-26","passage":"P1","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-18","cabinetId":"B","shelf":1,"slot":1,"code":"B-08","name":"سوسن سفید","species":"Lilium","medium":"VW-ORC-03","cultureDate":"2026-10-23","passage":"P2","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-19","cabinetId":"B","shelf":1,"slot":2,"code":"B-09","name":"ارکیده سفید","species":"Phalaenopsis","medium":"MS-BAP-01","cultureDate":"2026-10-20","passage":"P3","status":"contamination","notes":"لکه‌های نامنظم در سطح محیط مشاهده شد؛ نمونه جدا و برای بررسی بیشتر علامت‌گذاری شود."},{"id":"jar-20","cabinetId":"B","shelf":1,"slot":3,"code":"B-10","name":"فیکوس الاستیکا","species":"Ficus elastica","medium":"MS-NAA-02","cultureDate":"2026-10-17","passage":"P4","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-21","cabinetId":"B","shelf":2,"slot":0,"code":"B-13","name":"نعناع کوهی","species":"Mentha","medium":"VW-ORC-03","cultureDate":"2026-10-14","passage":"P1","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-22","cabinetId":"B","shelf":2,"slot":1,"code":"B-14","name":"پتوس طلایی","species":"Epipremnum aureum","medium":"MS-BAP-01","cultureDate":"2026-10-11","passage":"P2","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-23","cabinetId":"C","shelf":0,"slot":0,"code":"C-01","name":"رز صورتی","species":"Rosa","medium":"MS-NAA-02","cultureDate":"2026-10-08","passage":"P3","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-24","cabinetId":"C","shelf":0,"slot":1,"code":"C-02","name":"اسطوخودوس فرانسوی","species":"Lavandula dentata","medium":"VW-ORC-03","cultureDate":"2026-10-05","passage":"P4","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-25","cabinetId":"C","shelf":0,"slot":2,"code":"C-03","name":"شمعدانی","species":"Pelargonium","medium":"MS-BAP-01","cultureDate":"2026-10-02","passage":"P1","status":"growth","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-26","cabinetId":"C","shelf":1,"slot":0,"code":"C-07","name":"آلوئه‌ورا","species":"Aloe vera","medium":"MS-NAA-02","cultureDate":"2026-09-29","passage":"P2","status":"rooting","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."},{"id":"jar-27","cabinetId":"C","shelf":1,"slot":1,"code":"C-08","name":"توت‌فرنگی","species":"Fragaria","medium":"VW-ORC-03","cultureDate":"2026-09-26","passage":"P3","status":"healthy","notes":"رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد."}],"media":[{"id":"med-1","name":"محیط MS رشد رویشی","label":"MS-BAP-01","volume":4,"jars":80,"date":"2026-12-21","notes":"pH روی ۵/۸ تنظیم شد. پس از افزودن آگار، به مدت ۲۰ دقیقه در اتوکلاو ۱۲۱ درجه قرار گرفت.","ingredients":[{"name":"نیترات آمونیوم","amount":1.65,"unit":"g/L"},{"name":"نیترات پتاسیم","amount":1.9,"unit":"g/L"},{"name":"سولفات منیزیم","amount":0.37,"unit":"g/L"},{"name":"ساکارز","amount":30,"unit":"g/L"},{"name":"آگار","amount":7,"unit":"g/L"},{"name":"BAP","amount":1,"unit":"mg/L"}]},{"id":"med-2","name":"محیط نیم‌غلیظ ریشه‌زایی","label":"MS-NAA-02","volume":2.5,"jars":50,"date":"2026-12-18","notes":"غلظت نمک‌های MS نصف شده است. مناسب مرحله القای ریشه در نمونه‌های موز و فیکوس.","ingredients":[{"name":"نمک‌های MS","amount":2.22,"unit":"g/L"},{"name":"ساکارز","amount":25,"unit":"g/L"},{"name":"آگار","amount":6.5,"unit":"g/L"},{"name":"NAA","amount":0.5,"unit":"mg/L"},{"name":"IBA","amount":0.2,"unit":"mg/L"}]},{"id":"med-3","name":"محیط ارکیده VW","label":"VW-ORC-03","volume":1.5,"jars":30,"date":"2026-12-15","notes":"برای ارکیده فلنوپسیس تهیه شده؛ در ظروف تاریک و دور از نور مستقیم نگهداری شود.","ingredients":[{"name":"نمک پایه VW","amount":2.1,"unit":"g/L"},{"name":"ساکارز","amount":20,"unit":"g/L"},{"name":"آگار","amount":8,"unit":"g/L"},{"name":"عصاره سیب‌زمینی","amount":50,"unit":"mL/L"}]},{"id":"med-4","name":"محیط پایه MS بدون هورمون","label":"MS-BASE-04","volume":3,"jars":60,"date":"2026-12-11","notes":"محیط پایه برای ذخیره و تکثیرهای بعدی؛ بدون تنظیم‌کننده رشد.","ingredients":[{"name":"نمک‌های MS","amount":4.43,"unit":"g/L"},{"name":"ویتامین MS","amount":1,"unit":"mL/L"},{"name":"ساکارز","amount":30,"unit":"g/L"},{"name":"آگار","amount":7,"unit":"g/L"}]}],"observations":[{"id":"obs-1","date":"2026-12-23","title":"بررسی رشد نمونه‌های سوسن","category":"growth","jarId":"jar-1","text":"طول شاخه‌ها نسبت به هفته قبل افزایش محسوسی دارد. رنگ برگ‌ها طبیعی است و علائم سوختگی دیده نشد. چرخه نور بدون تغییر ادامه یابد."},{"id":"obs-2","date":"2026-12-22","title":"جداسازی نمونه مشکوک به آلودگی","category":"contamination","jarId":"jar-9","text":"در قفسه دوم کمد A، لکه سفید روی سطح محیط مشاهده شد. جار از سایر نمونه‌ها جدا و تاریخ بررسی مجدد ثبت شد."},{"id":"obs-3","date":"2026-12-21","title":"آماده‌سازی محیط رشد رویشی","category":"media","jarId":"","text":"چهار لیتر محیط MS با لیبل MS-BAP-01 تهیه و در ۸۰ جار استریل توزیع شد. pH نهایی ۵/۸ اندازه‌گیری شد."},{"id":"obs-4","date":"2026-12-19","title":"پاس‌کاری ارکیده‌ها","category":"subculture","jarId":"jar-6","text":"سه بوته سالم به محیط تازه منتقل شدند. همه ابزارها پیش از شروع استریل و سطح هود ضدعفونی شد."}],"timeEntries":{"2026-11-18":{"start":"08:30","end":"17:00"},"2026-11-19":{"start":"08:15","end":"16:30"},"2026-11-21":{"start":"08:30","end":"16:15"},"2026-11-22":{"start":"08:15","end":"16:45"},"2026-11-23":{"start":"08:00","end":"16:15"},"2026-11-24":{"start":"08:30","end":"16:30"},"2026-11-25":{"start":"08:15","end":"16:00"},"2026-11-26":{"start":"08:00","end":"16:30"},"2026-11-28":{"start":"08:15","end":"16:15"},"2026-11-29":{"start":"08:00","end":"15:45"},"2026-11-30":{"start":"08:30","end":"17:00"},"2026-12-01":{"start":"08:15","end":"16:30"},"2026-12-02":{"start":"08:00","end":"16:00"},"2026-12-03":{"start":"08:30","end":"16:15"},"2026-12-05":{"start":"08:00","end":"16:15"},"2026-12-06":{"start":"08:30","end":"16:30"},"2026-12-07":{"start":"08:15","end":"16:00"},"2026-12-08":{"start":"08:00","end":"16:30"},"2026-12-09":{"start":"08:30","end":"16:45"},"2026-12-10":{"start":"08:15","end":"16:15"},"2026-12-12":{"start":"08:30","end":"17:00"},"2026-12-13":{"start":"08:15","end":"16:30"},"2026-12-14":{"start":"08:00","end":"16:00"},"2026-12-15":{"start":"08:30","end":"16:15"},"2026-12-16":{"start":"08:15","end":"16:45"},"2026-12-17":{"start":"08:00","end":"16:15"},"2026-12-19":{"start":"08:15","end":"16:00"},"2026-12-20":{"start":"08:00","end":"16:30"},"2026-12-21":{"start":"08:30","end":"16:45"},"2026-12-22":{"start":"08:15","end":"16:15"},"2026-12-23":{"start":"08:00","end":"15:45"}}}</script>
+<script>
+const PROJECT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const STORAGE_KEY = 'keshtgah-grow-room-v1';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const paths = {
+  dashboard:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  cabinet:'<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18M5 9h14M5 15h14M12 3v18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  note:'<path d="M5 3h11l3 3v15H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/>',
+  thermometer:'<path d="M14 14.8V5a4 4 0 0 0-8 0v9.8a6 6 0 1 0 8 0Z"/><path d="M10 8v9"/>',
+  droplet:'<path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  download:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  arrowLeft:'<path d="M19 12H5m6-6-6 6 6 6"/>',
+  chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  leaf:'<path d="M20 4C12 4 5 7 5 14c0 3 2 5 5 5 7 0 10-7 10-15Z"/><path d="M4 21c3-6 7-9 12-12"/>',
+  edit:'<path d="m4 20 4-1 11-11-3-3L5 16zM14 6l3 3"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  export:'<path d="M12 16V4m0 0L8 8m4-4 4 4M4 14v6h16v-6"/>',
+  printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+  jar:'<path d="M8 2h8M8 5h8M7 5v3l-2 3v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9l-2-3V5"/><path d="M5 15h14"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  upload:'<path d="M12 16V4m0 0L8 8m4-4 4 4M4 15v5h16v-5"/>',
+  alert:'<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/>'
+};
+function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.info}</svg>`}
+function hydrateIcons(root=document){$$('[data-icon]',root).forEach(el=>{if(!el.innerHTML)el.innerHTML=icon(el.dataset.icon,el.dataset.size||20)})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function uid(prefix='id'){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
+function faNum(v){return v===''||v==null?'—':String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+function pad(n){return String(n).padStart(2,'0')}
+function isoDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function parseDate(s){return new Date(s+'T12:00:00')}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function daysAgo(n){return isoDate(addDays(new Date(),-n))}
+function formatDate(s,opts={day:'numeric',month:'long',year:'numeric'}){if(!s)return '—';return new Intl.DateTimeFormat('fa-IR',opts).format(parseDate(s))}
+function startOfWeek(d){const x=new Date(d);x.setHours(12,0,0,0);return addDays(x,-((x.getDay()+1)%7))}
+function weekDates(cursor){const start=startOfWeek(cursor);return Array.from({length:7},(_,i)=>addDays(start,i))}
+const dayNames=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+function createSeed(){
+  const cabinets=[
+    {id:'A',name:'کمد A',location:'ردیف شمالی'},
+    {id:'B',name:'کمد B',location:'ردیف شمالی'},
+    {id:'C',name:'کمد C',location:'ردیف جنوبی'},
+    {id:'D',name:'کمد D',location:'ردیف جنوبی'}
+  ];
+  const names=['سوسن شرقی','موز کاوندیش','گل‌داودی سفید','فیکوس بنجامین','بنفشه آفریقایی','ارکیده فلنوپسیس','نعناع فلفلی','گیاه پتوس','سرو ناز','رز مینیاتوری','اسطوخودوس','بامبو خوش‌یمن','کالانشوئه','سانسوریا','پپرومیا','گل‌داودی زرد','موز داوارد','سوسن سفید','ارکیده سفید','فیکوس الاستیکا','نعناع کوهی','پتوس طلایی','رز صورتی','اسطوخودوس فرانسوی','شمعدانی','آلوئه‌ورا','توت‌فرنگی'];
+  const species=['Lilium Oriental Group','Musa acuminata','Chrysanthemum','Ficus benjamina','Saintpaulia','Phalaenopsis','Mentha piperita','Epipremnum aureum','Cupressus sempervirens','Rosa','Lavandula','Dracaena sanderiana','Kalanchoe','Dracaena trifasciata','Peperomia','Chrysanthemum','Musa','Lilium','Phalaenopsis','Ficus elastica','Mentha','Epipremnum aureum','Rosa','Lavandula dentata','Pelargonium','Aloe vera','Fragaria'];
+  const mediaLabels=['MS-BAP-01','MS-NAA-02','VW-ORC-03'];
+  const placements=[['A',0,5],['A',1,4],['A',2,3],['B',0,4],['B',1,4],['B',2,2],['C',0,3],['C',1,2]];
+  const jars=[];let index=0;
+  placements.forEach(([cab,shelf,count])=>{
+    for(let slot=0;slot<count;slot++){
+      const i=index++;
+      jars.push({id:'jar-'+(i+1),cabinetId:cab,shelf,slot,code:`${cab}-${pad(slot+1+shelf*6)}`,name:names[i],species:species[i],medium:mediaLabels[i%3],cultureDate:daysAgo(10+i*3),passage:'P'+(1+i%4),status:i===8||i===18?'contamination':i%5===0?'rooting':i%3===0?'growth':'healthy',notes:i===8||i===18?'لکه‌های نامنظم در سطح محیط مشاهده شد؛ نمونه جدا و برای بررسی بیشتر علامت‌گذاری شود.':'رشد متعارف، بدون علائم آلودگی ظاهری. تهویه و چرخه نور مطابق برنامه ادامه یابد.'});
+    }
+  });
+  const media=[
+    {id:'med-1',name:'محیط MS رشد رویشی',label:'MS-BAP-01',volume:4,jars:80,date:daysAgo(2),notes:'pH روی ۵/۸ تنظیم شد. پس از افزودن آگار، به مدت ۲۰ دقیقه در اتوکلاو ۱۲۱ درجه قرار گرفت.',ingredients:[{name:'نیترات آمونیوم',amount:1.65,unit:'g/L'},{name:'نیترات پتاسیم',amount:1.9,unit:'g/L'},{name:'سولفات منیزیم',amount:0.37,unit:'g/L'},{name:'ساکارز',amount:30,unit:'g/L'},{name:'آگار',amount:7,unit:'g/L'},{name:'BAP',amount:1,unit:'mg/L'}]},
+    {id:'med-2',name:'محیط نیم‌غلیظ ریشه‌زایی',label:'MS-NAA-02',volume:2.5,jars:50,date:daysAgo(5),notes:'غلظت نمک‌های MS نصف شده است. مناسب مرحله القای ریشه در نمونه‌های موز و فیکوس.',ingredients:[{name:'نمک‌های MS',amount:2.22,unit:'g/L'},{name:'ساکارز',amount:25,unit:'g/L'},{name:'آگار',amount:6.5,unit:'g/L'},{name:'NAA',amount:0.5,unit:'mg/L'},{name:'IBA',amount:0.2,unit:'mg/L'}]},
+    {id:'med-3',name:'محیط ارکیده VW',label:'VW-ORC-03',volume:1.5,jars:30,date:daysAgo(8),notes:'برای ارکیده فلنوپسیس تهیه شده؛ در ظروف تاریک و دور از نور مستقیم نگهداری شود.',ingredients:[{name:'نمک پایه VW',amount:2.1,unit:'g/L'},{name:'ساکارز',amount:20,unit:'g/L'},{name:'آگار',amount:8,unit:'g/L'},{name:'عصاره سیب‌زمینی',amount:50,unit:'mL/L'}]},
+    {id:'med-4',name:'محیط پایه MS بدون هورمون',label:'MS-BASE-04',volume:3,jars:60,date:daysAgo(12),notes:'محیط پایه برای ذخیره و تکثیرهای بعدی؛ بدون تنظیم‌کننده رشد.',ingredients:[{name:'نمک‌های MS',amount:4.43,unit:'g/L'},{name:'ویتامین MS',amount:1,unit:'mL/L'},{name:'ساکارز',amount:30,unit:'g/L'},{name:'آگار',amount:7,unit:'g/L'}]}
+  ];
+  const observations=[
+    {id:'obs-1',date:daysAgo(0),title:'بررسی رشد نمونه‌های سوسن',category:'growth',jarId:'jar-1',text:'طول شاخه‌ها نسبت به هفته قبل افزایش محسوسی دارد. رنگ برگ‌ها طبیعی است و علائم سوختگی دیده نشد. چرخه نور بدون تغییر ادامه یابد.'},
+    {id:'obs-2',date:daysAgo(1),title:'جداسازی نمونه مشکوک به آلودگی',category:'contamination',jarId:'jar-9',text:'در قفسه دوم کمد A، لکه سفید روی سطح محیط مشاهده شد. جار از سایر نمونه‌ها جدا و تاریخ بررسی مجدد ثبت شد.'},
+    {id:'obs-3',date:daysAgo(2),title:'آماده‌سازی محیط رشد رویشی',category:'media',jarId:'',text:'چهار لیتر محیط MS با لیبل MS-BAP-01 تهیه و در ۸۰ جار استریل توزیع شد. pH نهایی ۵/۸ اندازه‌گیری شد.'},
+    {id:'obs-4',date:daysAgo(4),title:'پاس‌کاری ارکیده‌ها',category:'subculture',jarId:'jar-6',text:'سه بوته سالم به محیط تازه منتقل شدند. همه ابزارها پیش از شروع استریل و سطح هود ضدعفونی شد.'}
+  ];
+  const timeEntries={};
+  for(let ago=35;ago>=0;ago--){
+    const d=addDays(new Date(),-ago);
+    if(d.getDay()===5)continue;
+    const key=isoDate(d),startMinute=8*60+(ago%3)*15;
+    const work=7*60+45+(ago%4)*15;
+    timeEntries[key]={start:`${pad(Math.floor(startMinute/60))}:${pad(startMinute%60)}`,end:`${pad(Math.floor((startMinute+work)/60))}:${pad((startMinute+work)%60)}`};
+  }
+  return {version:1,cabinets,jars,media,observations,timeEntries};
+}
+function normalizeState(data){
+  if(!data||!Array.isArray(data.cabinets)||!Array.isArray(data.jars)||!Array.isArray(data.media)||!Array.isArray(data.observations))throw new Error('invalid');
+  const fail=()=>{throw new Error('invalid')};
+  const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(parseDate(s).getTime())&&isoDate(parseDate(s))===s;
+  const quantity=x=>x===''||(typeof x==='number'&&Number.isFinite(x)&&x>=0);
+  const text=(item,keys)=>keys.every(key=>typeof item[key]==='string');
+  for(const list of [data.cabinets,data.jars,data.media,data.observations]){
+    const ids=new Set();for(const item of list){if(!item||typeof item.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(item.id)||ids.has(item.id))fail();ids.add(item.id)}
+  }
+  if(!data.cabinets.length||data.cabinets.some(c=>!text(c,['name','location'])))fail();
+  const places=new Set();for(const j of data.jars){
+    if(!text(j,['code','cabinetId','status'])||!data.cabinets.some(c=>c.id===j.cabinetId)||![0,1,2].includes(j.shelf)||!Number.isInteger(j.slot)||j.slot<0||j.slot>5||!['healthy','growth','rooting','contamination'].includes(j.status)||(j.cultureDate&&!validDate(j.cultureDate)))fail();
+    const place=[j.cabinetId,j.shelf,j.slot].join('/');if(places.has(place))fail();places.add(place);
+    if(j.name==null)j.name=j.code;
+    if(!text(j,['name','species','medium','passage','notes']))fail();
+  }
+  for(const m of data.media){if(!text(m,['name','label','notes'])||!validDate(m.date)||!quantity(m.volume)||!quantity(m.jars)||(m.jars!==''&&!Number.isInteger(m.jars))||!Array.isArray(m.ingredients)||m.ingredients.some(x=>!x||!text(x,['name','unit'])||!quantity(x.amount)))fail()}
+  for(const o of data.observations){if(!text(o,['title','text','jarId','category'])||!validDate(o.date)||!['growth','contamination','media','subculture','general'].includes(o.category))fail()}
+  const timeEntries=data.timeEntries||{};if(Array.isArray(timeEntries)||typeof timeEntries!=='object')fail();
+  for(const [date,entry] of Object.entries(timeEntries)){if(!validDate(date)||!entry||!['start','end'].every(k=>typeof entry[k]==='string'&&(!entry[k]||/^([01]\d|2[0-3]):[0-5]\d$/.test(entry[k]))))fail()}
+  return {version:1,cabinets:data.cabinets,jars:data.jars,media:data.media,observations:data.observations,timeEntries};
+}
+function loadState(){
+  try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)return normalizeState(JSON.parse(saved))}catch(e){}
+  try{const embedded=JSON.parse($('#embedded-data')?.textContent||'null');if(embedded)return normalizeState(embedded)}catch(e){}
+  return createSeed();
+}
+let state=loadState();
+let currentView='dashboard',selectedCabinet=state.cabinets[0]?.id||'',selectedMedia=state.media[0]?.id||'',selectedObservation=null;
+let weekCursor=new Date(),mediaQuery='',observationQuery='',pendingConfirm=null,toastTimer,lastFocus=null;
+let storageFailed=false;
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageFailed=false;return true}catch(e){storageFailed=true;showToast('تغییرات فقط تا زمان بستن صفحه باقی می‌مانند؛ نسخه پشتیبان بگیرید.','error');return false}}
+const statusMap={healthy:{label:'سالم',class:''},growth:{label:'در حال رشد',class:'info'},rooting:{label:'ریشه‌زایی',class:'warning'},contamination:{label:'آلوده',class:'danger'}};
+function statusBadge(status){const s=statusMap[status]||statusMap.healthy;return `<span class="badge ${s.class}">${s.label}</span>`}
+function cabinetById(id){return state.cabinets.find(c=>c.id===id)}
+function jarById(id){return state.jars.find(j=>j.id===id)}
+function jarsIn(cab,shelf){return state.jars.filter(j=>j.cabinetId===cab&&(shelf===undefined||j.shelf===Number(shelf)))}
+function durationInfo(entry){
+  if(!entry||!entry.start||!entry.end)return {mins:0,overnight:false,error:false};
+  const [sh,sm]=entry.start.split(':').map(Number),[eh,em]=entry.end.split(':').map(Number);
+  if([sh,sm,eh,em].some(Number.isNaN))return {mins:0,error:true,overnight:false};
+  let mins=(eh*60+em)-(sh*60+sm),overnight=false;
+  if(mins<0){mins+=1440;overnight=true}
+  return {mins,overnight,error:mins===0};
+}
+function formatMinutes(mins){if(!mins)return '۰ دقیقه';const h=Math.floor(mins/60),m=mins%60;return faNum(`${h?h+' ساعت':''}${h&&m?' و ':''}${m?m+' دقیقه':''}`)}
+function clockMinutes(mins){return faNum(`${Math.floor(mins/60)}:${pad(mins%60)}`)}
+function totalMinutesFor(dates){return dates.reduce((sum,d)=>sum+durationInfo(state.timeEntries[isoDate(d)]).mins,0)}
+const monthFormatter=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'numeric'});
+function monthKey(date){return monthFormatter.format(date)}
+function monthEntries(date){const key=monthKey(date);return Object.entries(state.timeEntries).filter(([iso])=>monthKey(parseDate(iso))===key)}
+function monthMinutes(date=new Date()){return monthEntries(date).reduce((sum,[,entry])=>sum+durationInfo(entry).mins,0)}
+function monthDays(date){return monthEntries(date).filter(([,entry])=>durationInfo(entry).mins>0).length}
+function showToast(message,type='success'){
+  if(storageFailed&&type==='success'&&!/ZIP|JSON|CSV/.test(message)){message='تغییرات در این صفحه اعمال شد اما در مرورگر ذخیره نشد. نسخه پشتیبان بگیرید.';type='error'}
+  const t=$('#toast');clearTimeout(toastTimer);t.className='toast show'+(type==='error'?' error':'');
+  t.innerHTML=icon(type==='error'?'alert':'check',18)+`<span>${esc(message)}</span>`;
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function pageHeading(title,desc,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div><div class="heading-actions">${actions}</div></div>`}
+function emptyState(iconName,title,text){return `<div class="empty-state"><div class="empty-state-icon">${icon(iconName,24)}</div><h3>${title}</h3><p>${text}</p></div>`}
+const capColors={healthy:['#23a384','#086b56'],growth:['#65b3d0','#327d9b'],rooting:['#efb64f','#be7e23'],contamination:['#ec8072','#bd4e47']};
+let artSequence=0;
+function jarGraphic(jar){
+  const id='glass'+(++artSequence),cap=capColors[jar.status]||capColors.healthy;
+  const variant=Array.from(jar.code||'A').reduce((s,c)=>s+c.charCodeAt(0),0)%3;
+  const contaminated=jar.status==='contamination';
+  const leaves=[
+    '<path d="M33 65Q30 48 34 29M32 51L21 42M32 46L45 35M32 58L45 49"/><path d="M34 39Q25 30 33 23Q41 30 34 39" fill="#68b94d"/><path d="M32 52Q15 52 15 38Q29 37 32 52" fill="#29965b"/><path d="M33 45Q35 30 50 31Q49 45 33 45" fill="#53af49"/><path d="M33 59Q36 46 50 46Q47 58 33 59" fill="#79bb51"/>',
+    '<path d="M32 65Q29 51 25 33M33 64Q34 48 42 29M32 59L18 48"/><path d="M26 47Q10 39 18 27Q31 31 26 47" fill="#359e54"/><path d="M35 46Q33 31 46 24Q51 40 35 46" fill="#69ba52"/><path d="M32 60Q18 61 14 46Q28 46 32 60" fill="#72be4e"/><path d="M33 57Q40 41 51 42Q50 54 33 57" fill="#248b52"/>',
+    '<path d="M31 65Q29 44 34 29M31 56L19 44M32 49L44 39"/><path d="M33 40Q26 29 37 22Q45 34 33 40" fill="#5ab24b"/><path d="M32 46Q17 45 16 31Q31 30 32 46" fill="#77c34f"/><path d="M32 51Q35 36 50 35Q50 50 32 51" fill="#239353"/><path d="M31 59Q21 60 15 47Q28 46 31 59" fill="#3ea454"/>'
+  ];
+  return `<div class="jar-graphic"><svg viewBox="0 0 64 88" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="${id}body"><stop stop-color="#9fc6bf" stop-opacity=".72"/><stop offset=".14" stop-color="#fff" stop-opacity=".93"/><stop offset=".32" stop-color="#f5fffb" stop-opacity=".5"/><stop offset=".71" stop-color="#ceeee2" stop-opacity=".47"/><stop offset=".91" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#82afa6" stop-opacity=".8"/></linearGradient>
+      <linearGradient id="${id}cap" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${cap[0]}"/><stop offset="1" stop-color="${cap[1]}"/></linearGradient>
+      <linearGradient id="${id}gel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${contaminated?'#ebbc9b':'#f1d89a'}"/><stop offset="1" stop-color="${contaminated?'#c88f78':'#cda968'}"/></linearGradient>
+    </defs>
+    <path d="M14 13H50V20Q56 24 56 31V74Q56 83 47 84H17Q8 83 8 74V31Q8 24 14 20Z" fill="url(#${id}body)" stroke="#83afa5" stroke-width="1.2"/>
+    <path d="M11 64H53V74Q53 81 46 81H18Q11 81 11 74Z" fill="url(#${id}gel)" opacity=".88"/>
+    <ellipse cx="32" cy="64" rx="21" ry="3.5" fill="${contaminated?'#e3b18e':'#f4dea8'}" stroke="#d4b781" stroke-width=".7"/>
+    <g stroke="#398b51" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" opacity="${contaminated?'.76':'1'}">${leaves[variant]}</g>
+    <path d="M32 64Q26 70 28 76M32 65Q35 69 40 72M32 65Q31 72 35 77" stroke="#faf7d2" stroke-width="1.3" stroke-linecap="round"/>
+    ${contaminated?'<g fill="#fff1e2"><ellipse cx="22" cy="62" rx="7" ry="3"/><circle cx="24" cy="59" r="3"/><ellipse cx="42" cy="66" rx="5" ry="2.5"/></g>':''}
+    <path d="M15 24Q11 28 12 38V56M15 73Q15 78 21 78M51 29V59" stroke="white" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+    <path d="M12 18Q31 21 52 18" stroke="#6b9c90" stroke-width="1.4" opacity=".6"/>
+    <rect x="9" y="5" width="46" height="12" rx="4" fill="url(#${id}cap)" stroke="${cap[1]}" stroke-width=".8"/>
+    <path d="M13 7H51" stroke="white" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14 10v4m4-4v4m4-4v4m4-4v4m4-4v4m4-4v4m4-4v4m4-4v4m4-4v4m4-4v4" stroke="white" stroke-opacity=".32" stroke-width="1.3"/>
+  </svg></div>`;
+}
+function metricArt(kind){
+  if(kind==='jar')return `<div class="stat-art" aria-hidden="true">${jarGraphic({status:'healthy',code:'A-01'})}</div>`;
+  const shapes={
+    flask:['#e0f3f8','<g transform="rotate(10 40 40)"><path d="M31 11H49V31L64 57Q68 67 57 68H23Q12 67 16 57L31 31Z" fill="#edfaff" stroke="#62afbf" stroke-width="2"/><path d="M25 45Q32 40 40 45T55 45L62 58Q65 64 57 65H23Q16 64 19 58Z" fill="#53b8c6"/><path d="M24 46Q34 51 43 46T56 48" fill="none" stroke="#a7e9ea" stroke-width="2"/><g fill="#e2ffff"><circle cx="32" cy="54" r="3"/><circle cx="45" cy="59" r="2"/><circle cx="49" cy="51" r="2"/></g><path d="M35 18V33L23 55" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/><rect x="27" y="9" width="26" height="6" rx="3" fill="#328b9b"/><path d="M48 25h-5m5 6h-5m9 7h-7" stroke="#4697a5" stroke-width="1.5"/></g><circle cx="19" cy="26" r="4" fill="#8cdbe0"/><circle cx="24" cy="16" r="2" fill="#66bbc5"/>'],
+    clock:['#eeebfc','<g transform="rotate(-10 40 40)"><circle cx="42" cy="43" r="27" fill="#9182ca"/><circle cx="39" cy="39" r="27" fill="#b0a1e4"/><circle cx="39" cy="39" r="22" fill="#fcfaff"/><path d="M39 20v4m0 30v4M20 39h4m30 0h4" stroke="#a797d7" stroke-width="2.5" stroke-linecap="round"/><path d="M39 27V39L50 46" fill="none" stroke="#62519f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M39 39L30 45" stroke="#ef9e7b" stroke-width="2" stroke-linecap="round"/><circle cx="39" cy="39" r="3.5" fill="#7862bd"/></g>'],
+    note:['#fff0df','<g transform="rotate(-10 40 40)"><rect x="17" y="13" width="44" height="56" rx="7" fill="#c67d36"/><rect x="16" y="10" width="44" height="55" rx="7" fill="#efb267"/><rect x="24" y="14" width="32" height="47" rx="4" fill="#fffaf0"/><path d="M18 22h7m-7 10h7m-7 10h7m-7 10h7" stroke="#ac6837" stroke-width="3.5" stroke-linecap="round"/><path d="M30 25H50M30 33H50M30 41H45M30 49H40" stroke="#eac89b" stroke-width="2.5" stroke-linecap="round"/></g><g transform="rotate(32 57 44)"><rect x="53" y="20" width="8" height="37" rx="2" fill="#e79244"/><path d="M53 57H61L57 66Z" fill="#bc7b48"/><path d="M53 25H61" stroke="#fff4d5" stroke-width="3"/><path d="M55 29V54" stroke="#ffd492" stroke-width="2"/></g>']};
+  const [bg,shape]=shapes[kind];return `<div class="stat-art" style="--art-bg:${bg}" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none">${shape}</svg></div>`;
+}
+function cabinetTabs(compact=false){return state.cabinets.map(c=>`<button class="cabinet-tab ${c.id===selectedCabinet?'active':''}" aria-pressed="${c.id===selectedCabinet}" data-action="select-cabinet" data-id="${esc(c.id)}">${compact?'':icon('cabinet',16)}${esc(c.name)}<span>${compact?faNum(jarsIn(c.id).length)+'/۱۸':'('+faNum(jarsIn(c.id).length)+')'}</span></button>`).join('')}
+function cabinetShelves(cab){
+  return `<div class="cabinet-large">${[0,1,2].map(s=>{
+    const jars=jarsIn(cab.id,s);
+    return `<div class="shelf-row" role="group" aria-label="قفسه ${faNum(s+1)}، ${faNum(jars.length)} جار"><div class="shelf-label"><span>قفسه</span><b>${faNum(s+1)}</b><small>${faNum(jars.length)} / ۶</small></div><div class="shelf-jars">${Array.from({length:6},(_,slot)=>{
+      const jar=jars.find(j=>j.slot===slot),location=`${cab.name}، قفسه ${faNum(s+1)}، جایگاه ${faNum(slot+1)}`;
+      return jar?`<button class="jar-slot ${jar.status==='contamination'?'contaminated':''}" data-action="view-jar" data-id="${esc(jar.id)}" title="${esc(jar.name)} · ${statusMap[jar.status].label}" aria-label="${esc(jar.code)}، ${esc(jar.name)}، ${statusMap[jar.status].label}، ${esc(location)}">${jarGraphic(jar)}<span class="jar-code">${esc(jar.code)}</span></button>`:`<button class="jar-slot empty-slot" data-action="add-jar" data-cabinet="${esc(cab.id)}" data-shelf="${s}" data-slot="${slot}" title="افزودن جار به ${esc(location)}" aria-label="افزودن جار به ${esc(location)}">${icon('plus',20)}<span>جای خالی</span></button>`;
+    }).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function cabinetLegend(){return `<div class="room-footer">${Object.entries(statusMap).map(([key,item])=>`<span><i style="--cap:${capColors[key][0]}"></i>${item.label}</span>`).join('')}</div>`}
+function weekBarsHTML(dates){
+  const values=dates.map(d=>durationInfo(state.timeEntries[isoDate(d)]).mins),max=Math.max(540,...values),today=isoDate(new Date());
+  return dates.map((d,i)=>{const iso=isoDate(d);return `<div class="day-bar ${iso===today?'today':''}" title="${dayNames[i]}: ${formatMinutes(values[i])}" aria-label="${dayNames[i]}: ${formatMinutes(values[i])}"><span class="bar-value">${values[i]?clockMinutes(values[i]):'—'}</span><div class="bar-track"><div class="bar-fill" style="height:${values[i]/max*100}%"></div></div><span class="day-label">${['شنبه','یک','دو','سه','چهار','پنج','جمعه'][i]}</span></div>`}).join('');
+}
+function renderDashboard(){
+  const now=new Date(),today=isoDate(now),dates=weekDates(now),weekMins=totalMinutesFor(dates),monthMins=monthMinutes(now);
+  const active=state.jars.filter(j=>j.status!=='contamination').length;
+  const totalVolume=state.media.reduce((s,m)=>s+Number(m.volume||0),0);
+  const todayNotes=state.observations.filter(o=>o.date===today).length;
+  const recentMedia=[...state.media].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const recentObs=[...state.observations].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const cab=cabinetById(selectedCabinet)||state.cabinets[0];if(cab)selectedCabinet=cab.id;
+  const alertCount=state.jars.length-active;
+  return `<div class="page-heading dashboard-heading"><div><h1>اتاقک کشت شما</h1><p>${icon('calendar',15)}${formatDate(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div><div class="heading-actions"><button class="btn btn-primary" data-action="add-jar">${icon('plus',19)}افزودن جار جدید</button></div></div>
+  <section class="stats-grid" aria-label="خلاصه وضعیت آزمایشگاه">
+    <div class="stat-card"><div><div class="stat-label">جار فعال</div><div class="stat-value">${faNum(active)}<span class="stat-unit">از ${faNum(state.jars.length)} جار</span></div><div class="stat-change ${alertCount?'attention':''}">${faNum(alertCount)} نمونه نیازمند بررسی</div></div>${metricArt('jar')}</div>
+    <div class="stat-card"><div><div class="stat-label">محیط کشت تهیه‌شده</div><div class="stat-value">${faNum(Number(totalVolume.toFixed(6)))}<span class="stat-unit">لیتر</span></div><div class="stat-change">${faNum(state.media.reduce((s,m)=>s+Number(m.jars||0),0))} جار تهیه‌شده</div></div>${metricArt('flask')}</div>
+    <div class="stat-card"><div><div class="stat-label">ساعت کاری این ماه</div><div class="stat-value"><bdi dir="ltr">${clockMinutes(monthMins)}</bdi><span class="stat-unit">ساعت</span></div><div class="stat-change"><bdi dir="ltr">${clockMinutes(weekMins)}</bdi> ساعت در این هفته</div></div>${metricArt('clock')}</div>
+    <div class="stat-card"><div><div class="stat-label">مشاهدات امروز</div><div class="stat-value">${faNum(todayNotes)}<span class="stat-unit">یادداشت</span></div><div class="stat-change">${faNum(state.observations.length)} یادداشت در بایگانی</div></div>${metricArt('note')}</div>
+  </section>
+  <div class="dashboard-grid">
+    <section class="panel room-panel">
+      <div class="panel-head"><div><h2 class="panel-title">${icon('cabinet',20)}کمدها و قفسه‌ها</h2><p class="panel-desc">برای مشاهده مشخصات، روی جار بزنید</p></div><button class="text-button" data-view="cabinets">نمای کامل ${icon('arrowLeft',16)}</button></div>
+      <div class="room-tabs" aria-label="انتخاب کمد">${cabinetTabs(true)}</div>
+      <div class="room-stage">${cab?cabinetShelves(cab):emptyState('cabinet','کمدی ثبت نشده','یک کمد جدید بسازید.')}</div>
+      ${cabinetLegend()}
+    </section>
+    <div class="dashboard-rail">
+      <section class="panel week-panel">
+        <div class="panel-head"><div><h2 class="panel-title">${icon('clock',19)}ساعت کاری هفته</h2><p class="panel-desc">${formatDate(isoDate(dates[0]),{day:'numeric',month:'long'})} تا ${formatDate(isoDate(dates[6]),{day:'numeric',month:'long'})}</p></div><button class="text-button" data-view="time">ثبت ساعت ${icon('arrowLeft',15)}</button></div>
+        <div class="week-total" title="${formatMinutes(weekMins)}"><strong>${clockMinutes(weekMins)}</strong><span>ساعت در این هفته</span></div>
+        <div class="week-bars">${weekBarsHTML(dates)}</div>
+        <div class="month-total"><div><div class="month-total-label">مجموع ${new Intl.DateTimeFormat('fa-IR',{month:'long'}).format(now)}</div><div class="month-total-value"><bdi dir="ltr">${clockMinutes(monthMins)}</bdi> <small>ساعت</small></div></div><div style="min-width:86px"><small>هدف ۱۷۶ ساعت</small><div class="progress-track"><span style="width:${Math.min(100,monthMins/(176*60)*100)}%"></span></div></div></div>
+      </section>
+      <section class="panel recent-notes"><div class="panel-head"><h2 class="panel-title">${icon('note',19)}آخرین مشاهدات</h2><button class="text-button" data-action="new-observation">${icon('plus',15)}یادداشت جدید</button></div><div class="compact-list">${recentObs.length?recentObs.map(o=>`<button class="compact-item" data-action="edit-observation" data-id="${esc(o.id)}"><span class="list-symbol" ${o.category==='contamination'?'style="background:var(--danger-soft);color:var(--danger)"':''}>${icon(o.category==='contamination'?'alert':o.category==='growth'?'leaf':o.category==='media'?'flask':'note',19)}</span><span class="item-content"><span class="item-title">${esc(o.title)}</span><span class="item-sub">${esc(o.text)}</span></span><span class="item-meta">${o.date===today?'امروز':formatDate(o.date,{day:'numeric',month:'short'})}</span></button>`).join(''):emptyState('note','یادداشتی وجود ندارد','مشاهده امروز را بنویسید.')}</div></section>
+    </div>
+  </div>
+  <section class="panel recent-media"><div class="panel-head"><h2 class="panel-title">${icon('flask',20)}آخرین محیط‌های کشت</h2><button class="text-button" data-view="media">همه محیط‌ها ${icon('arrowLeft',15)}</button></div><div class="compact-list">${recentMedia.length?recentMedia.map(m=>`<button class="compact-item" data-action="select-media-dashboard" data-id="${esc(m.id)}"><span class="list-symbol">${icon('flask',20)}</span><span class="item-content"><span class="item-title">${esc(m.name)}</span><span class="item-sub"><bdi>${esc(m.label)}</bdi> · ${faNum(m.ingredients.length)} جزء</span></span><span class="item-meta">${m.volume!==''?faNum(m.volume)+' لیتر':faNum(m.jars)+' جار'}</span></button>`).join(''):emptyState('flask','محیطی ثبت نشده','اولین محیط کشت را اضافه کنید.')}</div></section>`;
+}
+function renderCabinets(){
+  if(!cabinetById(selectedCabinet))selectedCabinet=state.cabinets[0]?.id||'';
+  const cab=cabinetById(selectedCabinet),jars=cab?jarsIn(cab.id):[];
+  return pageHeading('کمدها و قفسه‌ها','هر کمد سه قفسه و هر قفسه ظرفیت شش جار آزمایش دارد',`<button class="btn btn-secondary hide-mobile" data-action="add-cabinet">${icon('cabinet',16)}کمد جدید</button><button class="btn btn-primary" data-action="add-jar">${icon('plus',17)}جار جدید</button>`)+`
+  <div class="cabinet-tabs" aria-label="انتخاب کمد">${cabinetTabs()}</div>
+  ${cab?`<div class="cabinet-workspace">
+    <section class="panel cabinet-panel"><div class="panel-head"><div><h2 class="panel-title">${icon('cabinet',20)}${esc(cab.name)}</h2><p class="panel-desc">${esc(cab.location)} · سه قفسه مجزا</p></div><span class="badge">${faNum(jars.length)} جار ثبت‌شده</span></div>
+      <div class="cabinet-stage">${cabinetShelves(cab)}</div>${cabinetLegend()}
+    </section>
+    <aside class="panel cabinet-side"><div class="panel-head"><div><h2 class="panel-title">وضعیت ظرفیت</h2><p class="panel-desc">فضای قابل استفاده کمد</p></div></div>
+      <div class="capacity-summary"><div class="capacity-top"><div class="capacity-number">${faNum(jars.length)}<small> / ${faNum(18)} جار</small></div><span class="capacity-percent">${faNum(Math.round(jars.length/18*100))}٪</span></div><div class="progress-track"><span style="width:${jars.length/18*100}%"></span></div></div>
+      <div class="shelf-summary">${[0,1,2].map(s=>{const count=jarsIn(cab.id,s).length;return `<div class="shelf-summary-row"><span class="shelf-summary-name">قفسه ${faNum(s+1)}</span><span class="shelf-summary-count">${faNum(count)} از ۶</span><div class="progress-track"><span style="width:${count/6*100}%"></span></div></div>`}).join('')}</div>
+      <button class="btn btn-soft" data-action="add-jar" data-cabinet="${esc(cab.id)}">${icon('plus',15)}افزودن جار به این کمد</button>
+    </aside>
+  </div>`:emptyState('cabinet','کمدی ثبت نشده','برای شروع یک کمد جدید بسازید.')}`;
+}
+function timeRow(d,i){
+  const iso=isoDate(d),entry=state.timeEntries[iso]||{},info=durationInfo(entry),today=iso===isoDate(new Date());
+  return `<tr class="time-row" data-date="${iso}"><td><div class="day-cell"><div><span class="day-name">${dayNames[i]}${today?'<span class="today-pill">امروز</span>':''}</span><span class="day-date">${formatDate(iso,{day:'numeric',month:'long'})}</span></div></div></td><td>${formatDate(iso,{weekday:'short',day:'numeric',month:'numeric',year:'numeric'})}</td><td><input class="time-input ${info.error?'invalid':''}" type="time" data-date="${iso}" data-field="start" value="${esc(entry.start||'')}" aria-label="ساعت شروع ${dayNames[i]}"></td><td><input class="time-input ${info.error?'invalid':''}" type="time" data-date="${iso}" data-field="end" value="${esc(entry.end||'')}" aria-label="ساعت پایان ${dayNames[i]}"></td><td class="daily-total ${!info.mins?'empty':''}" id="total-${iso}" aria-live="polite">${info.error?'<span class="time-error">زمان نامعتبر</span>':info.mins?formatMinutes(info.mins)+(info.overnight?'<span class="overnight-label">پایان در روز بعد</span>':''):'—'}</td><td><button class="icon-btn" data-action="clear-time" data-date="${iso}" ${!entry.start&&!entry.end?'disabled':''} aria-label="پاک کردن ساعت ${dayNames[i]}">${icon('trash',16)}</button></td></tr>`;
+}
+function renderTime(){
+  const dates=weekDates(weekCursor),weekMins=totalMinutesFor(dates),monthMins=monthMinutes(weekCursor);
+  const activeDays=monthDays(weekCursor);
+  const avg=activeDays?Math.round(monthMins/activeDays):0;
+  return pageHeading('ثبت ساعت کاری','ساعت شروع و پایان هر روز را وارد کنید؛ مجموع روز و ماه به‌صورت خودکار محاسبه می‌شود',`<button class="btn btn-secondary" data-action="export-time">${icon('export',16)}خروجی CSV هفته</button>`)+`
+  <section class="summary-cards">
+    <div class="summary-card"><div class="summary-card-top"><span>مجموع کار ${new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(weekCursor)}</span><span class="stat-icon" style="width:32px;height:32px">${icon('calendar',16)}</span></div><div class="summary-card-value" id="monthTotal">${clockMinutes(monthMins)} <span class="stat-unit">ساعت</span></div><div class="summary-card-note" id="monthTotalNote">${formatMinutes(monthMins)} ثبت‌شده</div></div>
+    <div class="summary-card"><div class="summary-card-top"><span>روزهای حضور در ماه</span><span class="stat-icon blue" style="width:32px;height:32px">${icon('check',16)}</span></div><div class="summary-card-value" id="monthDays">${faNum(activeDays)} <span class="stat-unit">روز</span></div><div class="summary-card-note">روزهای دارای شروع و پایان معتبر</div></div>
+    <div class="summary-card"><div class="summary-card-top"><span>میانگین کار روزانه</span><span class="stat-icon amber" style="width:32px;height:32px">${icon('clock',16)}</span></div><div class="summary-card-value" id="monthAverage">${clockMinutes(avg)} <span class="stat-unit">ساعت</span></div><div class="summary-card-note">مجموع هفته: <span id="weekTotal">${formatMinutes(weekMins)}</span></div></div>
+  </section>
+  <section class="panel time-panel">
+    <div class="time-toolbar"><div class="week-navigator"><button class="nav-arrow" data-action="week-next" aria-label="هفته بعد">${icon('chevronRight',17)}</button><div class="week-range">${formatDate(isoDate(dates[0]),{day:'numeric',month:'long'})} تا ${formatDate(isoDate(dates[6]),{day:'numeric',month:'long'})}<span class="week-month">${new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(weekCursor)}</span></div><button class="nav-arrow" data-action="week-prev" aria-label="هفته قبل">${icon('chevronLeft',17)}</button><button class="btn btn-soft btn-sm" data-action="week-current">این هفته</button></div><span class="autosave" id="autosave">ذخیره خودکار فعال است</span></div>
+    <div class="table-wrap"><table class="time-table"><thead><tr><th>روز</th><th>تاریخ</th><th>ساعت شروع</th><th>ساعت پایان</th><th>مجموع کار همان روز</th><th></th></tr></thead><tbody>${dates.map(timeRow).join('')}</tbody></table></div>
+    <div class="time-footer"><span>اگر ساعت پایان قبل از شروع باشد، پایان در روز بعد محاسبه می‌شود.</span><strong>مجموع این هفته: <span id="weekFooterTotal">${formatMinutes(weekMins)}</span></strong></div>
+  </section>`;
+}
+function mediaListHTML(){
+  const list=state.media.filter(m=>(m.name+' '+m.label).toLowerCase().includes(mediaQuery.toLowerCase().trim()));
+  return list.length?list.map(m=>`<button class="media-list-item ${m.id===selectedMedia?'active':''}" data-action="select-media" data-id="${m.id}"><span class="media-symbol">${icon('flask',20)}</span><span><span class="media-list-name">${esc(m.name)}</span><span class="media-list-label">${esc(m.label)}</span></span><span class="media-list-amount">${faNum(m.volume)} لیتر<br>${faNum(m.jars)} جار</span></button>`).join(''):emptyState('search','نتیجه‌ای یافت نشد','عبارت دیگری را جست‌وجو کنید.');
+}
+function mediaDetailHTML(m){
+  if(!m)return emptyState('flask','یک محیط کشت انتخاب کنید','یا محیط جدیدی به فهرست اضافه کنید.');
+  return `<div class="media-detail-hero"><div class="media-title-wrap"><span class="media-big-symbol">${icon('flask',25)}</span><div><span class="badge no-dot">${esc(m.label)}</span><h2>${esc(m.name)}</h2><div class="media-detail-date">تهیه‌شده در ${formatDate(m.date)}</div></div></div><div class="media-actions"><button class="btn btn-secondary btn-sm" data-action="print-label" data-id="${m.id}">${icon('printer',14)}چاپ لیبل</button><button class="btn btn-secondary btn-sm" data-action="edit-media" data-id="${m.id}">${icon('edit',14)}ویرایش</button><button class="icon-btn" style="width:34px;height:34px;color:var(--danger)" data-action="delete-media" data-id="${m.id}" aria-label="حذف محیط کشت">${icon('trash',14)}</button></div></div>
+  <div class="media-numbers"><div class="media-number"><span class="media-number-icon">${icon('droplet',18)}</span><div><strong>${faNum(m.volume)} لیتر</strong><span>حجم تهیه‌شده</span></div></div><div class="media-number"><span class="media-number-icon">${icon('jar',18)}</span><div><strong>${faNum(m.jars)} جار</strong><span>تعداد شیشه تهیه‌شده</span></div></div></div>
+  <div class="ingredients"><h3>اجزای محیط کشت</h3><div class="table-wrap"><table><thead><tr><th style="width:48px">#</th><th>نام ماده یا جزء</th><th>مقدار</th><th>واحد</th></tr></thead><tbody>${m.ingredients.map((ing,i)=>`<tr><td><span class="ingredient-index">${faNum(i+1)}</span></td><td>${esc(ing.name)}</td><td class="ingredient-amount">${faNum(ing.amount)}</td><td><span class="badge neutral no-dot">${esc(ing.unit)}</span></td></tr>`).join('')}</tbody></table></div>${m.notes?`<div class="media-notes"><strong>یادداشت تهیه:</strong><br>${esc(m.notes)}</div>`:''}</div>`;
+}
+function renderMedia(){
+  if(!state.media.some(m=>m.id===selectedMedia))selectedMedia=state.media[0]?.id||'';
+  const m=state.media.find(x=>x.id===selectedMedia);
+  return pageHeading('محیط‌های کشت','اجزای هر فرمول، لیبل اختصاصی و مقدار تولید را ثبت و مدیریت کنید',`<button class="btn btn-primary" data-action="add-media">${icon('plus',17)}محیط کشت جدید</button>`)+`
+  <section class="summary-cards media-stats"><div class="summary-card"><div class="summary-card-top"><span>فرمول‌های ثبت‌شده</span>${icon('flask',18)}</div><div class="summary-card-value">${faNum(state.media.length)} <span class="stat-unit">محیط</span></div></div><div class="summary-card"><div class="summary-card-top"><span>مجموع حجم تهیه‌شده</span>${icon('droplet',18)}</div><div class="summary-card-value">${faNum(state.media.reduce((s,x)=>s+Number(x.volume||0),0))} <span class="stat-unit">لیتر</span></div></div><div class="summary-card"><div class="summary-card-top"><span>مجموع جارهای تهیه‌شده</span>${icon('jar',18)}</div><div class="summary-card-value">${faNum(state.media.reduce((s,x)=>s+Number(x.jars||0),0))} <span class="stat-unit">جار</span></div></div></section>
+  <div class="media-layout"><aside class="panel media-list-panel"><div class="panel-head"><div><h2 class="panel-title">فهرست محیط‌ها</h2><p class="panel-desc">${faNum(state.media.length)} فرمول فعال</p></div></div><div class="panel-search"><div class="search-box"><span>${icon('search',15)}</span><input id="mediaSearch" value="${esc(mediaQuery)}" placeholder="جست‌وجوی نام یا لیبل..."></div></div><div class="media-list" id="mediaList">${mediaListHTML()}</div></aside><section class="panel media-detail" id="mediaDetail">${mediaDetailHTML(m)}</section></div>`;
+}
+const categoryMap={growth:['رشد نمونه',''],contamination:['آلودگی','danger'],media:['تهیه محیط','info'],subculture:['پاس‌کاری','warning'],general:['عمومی','neutral']};
+function observationListHTML(){
+  const list=[...state.observations].filter(o=>(o.title+' '+o.text).toLowerCase().includes(observationQuery.toLowerCase().trim())).sort((a,b)=>b.date.localeCompare(a.date));
+  return list.length?list.map(o=>{const jar=jarById(o.jarId),cat=categoryMap[o.category]||categoryMap.general;return `<article class="obs-card ${o.id===selectedObservation?'active':''}" data-action="edit-observation" data-id="${esc(o.id)}"><div class="obs-card-head"><span class="obs-card-date">${formatDate(o.date)}</span><span class="badge ${cat[1]}">${cat[0]}</span></div><h3><button type="button" style="border:0;background:transparent;color:inherit;font:inherit;text-align:right;padding:3px 0" data-action="edit-observation" data-id="${esc(o.id)}">${esc(o.title)}</button></h3><p>${esc(o.text)}</p><div class="obs-card-footer"><span class="linked-jar">${jar?icon('jar',14)+' '+esc(jar.code)+' · '+esc(jar.name):'بدون اتصال به جار'}</span><button class="icon-btn" style="color:var(--danger)" data-action="delete-observation" data-id="${esc(o.id)}" aria-label="حذف یادداشت">${icon('trash',16)}</button></div></article>`}).join(''):emptyState('note','یادداشتی یافت نشد','یک مشاهده جدید ثبت کنید یا عبارت جست‌وجو را تغییر دهید.');
+}
+function renderObservations(){
+  const selected=state.observations.find(o=>o.id===selectedObservation),o=selected||{date:isoDate(new Date()),title:'',category:'growth',jarId:'',text:''};
+  return pageHeading('مشاهدات روزانه','رشد، آلودگی، پاس‌کاری و رویدادهای هر روز کاری را مستند کنید',`<button class="btn btn-primary" data-action="new-observation">${icon('plus',17)}مشاهده جدید</button>`)+`
+  <div class="obs-layout"><section class="panel obs-list-panel"><div class="panel-head"><div><h2 class="panel-title">دفتر مشاهدات</h2><p class="panel-desc">${faNum(state.observations.length)} یادداشت ثبت‌شده</p></div></div><div class="panel-search"><div class="search-box"><span>${icon('search',15)}</span><input id="observationSearch" value="${esc(observationQuery)}" placeholder="جست‌وجو در یادداشت‌ها..."></div></div><div class="obs-list" id="observationList">${observationListHTML()}</div></section>
+  <aside class="panel obs-editor"><h2>${selected?'ویرایش مشاهده':'ثبت مشاهده امروز'}</h2><p>یادداشت‌ها به‌صورت خودکار در همین مرورگر نگهداری می‌شوند.</p><form id="observationForm" class="editor-form" novalidate><input type="hidden" name="id" value="${selected?esc(selected.id):''}"><div class="form-grid"><label class="field"><span>تاریخ <b class="required">*</b></span><input type="date" name="date" value="${esc(o.date)}" required><small class="field-error" data-error-for="date"></small></label><label class="field"><span>دسته‌بندی</span><select name="category">${Object.entries(categoryMap).map(([key,val])=>`<option value="${key}" ${o.category===key?'selected':''}>${val[0]}</option>`).join('')}</select></label></div><label class="field"><span>عنوان مشاهده <b class="required">*</b></span><input name="title" value="${esc(o.title)}" placeholder="مثلاً بررسی رشد نمونه‌های کمد A" required><small class="field-error" data-error-for="title"></small></label><label class="field"><span>جار مرتبط (اختیاری)</span><select name="jarId"><option value="">بدون اتصال به جار</option>${state.jars.map(j=>`<option value="${j.id}" ${o.jarId===j.id?'selected':''}>${esc(j.code)} — ${esc(j.name)}</option>`).join('')}</select></label><label class="field"><span>شرح مشاهدات <b class="required">*</b></span><textarea name="text" rows="7" placeholder="شرایط نمونه، تغییرات رنگ و رشد، اقدامات انجام‌شده و موارد نیازمند پیگیری..." required>${esc(o.text)}</textarea><small class="field-error" data-error-for="text"></small></label><div class="form-actions">${selected?`<button type="button" class="btn btn-secondary" data-action="new-observation">انصراف</button>`:''}<button class="btn btn-primary" type="submit">${icon('check',16)}${selected?'ذخیره تغییرات':'ثبت مشاهده'}</button></div></form></aside></div>`;
+}
+const viewMeta={dashboard:['داشبورد','نمای کلی اتاقک کشت'],cabinets:['کمدها و جارها','مدیریت جایگاه و مشخصات نمونه‌ها'],time:['ساعت کاری','ثبت حضور و محاسبه مجموع ماه'],media:['محیط‌های کشت','فرمول‌ها، اجزا و لیبل‌ها'],observations:['مشاهدات روزانه','دفتر ثبت وقایع آزمایشگاه']};
+function render(){
+  const app=$('#app');
+  app.innerHTML=currentView==='dashboard'?renderDashboard():currentView==='cabinets'?renderCabinets():currentView==='time'?renderTime():currentView==='media'?renderMedia():renderObservations();
+  $('#topPageTitle').textContent=viewMeta[currentView][0];$('#topPageSubtitle').textContent=viewMeta[currentView][1];
+  $$('.nav-btn[data-view]').forEach(b=>{const active=b.dataset.view===currentView;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const tabs=$('.room-tabs,.cabinet-tabs',app),activeTab=tabs?.querySelector('.active');if(activeTab&&tabs.scrollWidth>tabs.clientWidth){const r=activeTab.getBoundingClientRect(),p=tabs.getBoundingClientRect();if(r.left<p.left||r.right>p.right)tabs.scrollLeft+=r.left-p.left-(p.width-r.width)/2}
+  $('#jarNavCount').textContent=faNum(state.jars.length);
+  hydrateIcons(app);updateNotifications();
+}
+function navigate(view){currentView=view;closeSidebar();closeSearch();render();window.scrollTo({top:0,behavior:'smooth'})}
+function updateNotifications(){
+  const contaminated=state.jars.filter(j=>j.status==='contamination');
+  $('#notificationList').innerHTML=`${contaminated.length?`<div class="notification-item"><span class="list-symbol" style="background:var(--danger-soft);color:var(--danger)">${icon('alert',16)}</span><div><strong>${faNum(contaminated.length)} جار نیازمند بررسی</strong><p>نمونه‌های علامت‌گذاری‌شده آلوده را پیگیری کنید.</p></div></div>`:''}<div class="notification-item"><span class="list-symbol">${icon('note',16)}</span><div><strong>یادداشت روزانه</strong><p>مشاهدات امروز را پیش از پایان کار ثبت کنید.</p></div></div>`;
+}
+function syncBodyLock(){document.body.classList.toggle('no-scroll',!!$('#modalRoot').children.length||!!$('#drawerRoot').children.length||$('#sidebar').classList.contains('open'))}
+function openModal(title,subtitle,body,size=''){
+  lastFocus=document.activeElement;
+  $('#modalRoot').innerHTML=`<div class="modal-backdrop" data-action="backdrop-close"><section class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">${title}</h2>${subtitle?`<p>${subtitle}</p>`:''}</div><button class="icon-btn" data-action="close-modal" aria-label="بستن">${icon('x',18)}</button></div>${body}</section></div>`;
+  syncBodyLock();setTimeout(()=>$('#modalRoot input:not([type=hidden]),#modalRoot select,#modalRoot button')?.focus(),50);
+}
+function closeModal(){$('#modalRoot').innerHTML='';syncBodyLock();if(lastFocus?.isConnected)lastFocus.focus();pendingConfirm=null}
+let drawerFocus=null;
+function closeDrawer(){$('#drawerRoot').innerHTML='';syncBodyLock();if(drawerFocus?.isConnected)drawerFocus.focus({preventScroll:true});drawerFocus=null}
+function openJarForm(id='',preset={}){
+  const old=jarById(id),cabinetId=preset.cabinet||selectedCabinet||state.cabinets[0]?.id;
+  const availableShelf=[0,1,2].find(s=>jarsIn(cabinetId,s).length<6);
+  const j=old||{name:'',code:'',species:'',medium:'',cultureDate:isoDate(new Date()),passage:'P1',status:'healthy',notes:'',cabinetId,shelf:Number(preset.shelf??availableShelf??0)};
+  const body=`<form id="jarForm" novalidate><div class="modal-body"><input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="preferredSlot" value="${preset.slot??''}"><div class="form-grid"><label class="field"><span>نام نمونه <b class="required">*</b></span><input name="name" value="${esc(j.name)}" placeholder="مثلاً سوسن شرقی" required><small class="field-error" data-error-for="name"></small></label><label class="field"><span>کد جار <b class="required">*</b></span><input name="code" value="${esc(j.code)}" placeholder="A-01" style="direction:ltr" required><small class="field-error" data-error-for="code"></small></label><label class="field"><span>کمد</span><select name="cabinetId">${state.cabinets.map(c=>`<option value="${esc(c.id)}" ${j.cabinetId===c.id?'selected':''}>${esc(c.name)} — ${esc(c.location)}</option>`).join('')}</select></label><label class="field"><span>قفسه</span><select name="shelf">${[0,1,2].map(s=>`<option value="${s}" ${Number(j.shelf)===s?'selected':''}>قفسه ${faNum(s+1)}</option>`).join('')}</select><small class="field-help">جار در اولین جایگاه خالی قرار می‌گیرد.</small></label><label class="field"><span>نام علمی یا رقم گیاه</span><input name="species" value="${esc(j.species)}" placeholder="Lilium oriental" style="direction:ltr"></label><label class="field"><span>لیبل محیط کشت</span><input name="medium" value="${esc(j.medium)}" placeholder="MS-BAP-01" list="mediaLabels" style="direction:ltr"><datalist id="mediaLabels">${state.media.map(m=>`<option value="${esc(m.label)}">`).join('')}</datalist></label><label class="field"><span>تاریخ کشت</span><input type="date" name="cultureDate" value="${esc(j.cultureDate)}"></label><label class="field"><span>شماره پاساژ</span><input name="passage" value="${esc(j.passage)}" placeholder="P1" style="direction:ltr"></label><label class="field span-2"><span>وضعیت نمونه</span><select name="status">${Object.entries(statusMap).map(([key,s])=>`<option value="${key}" ${j.status===key?'selected':''}>${s.label}</option>`).join('')}</select></label><label class="field span-2"><span>توضیحات و مشخصات تکمیلی</span><textarea name="notes" rows="3" placeholder="شرایط رشد، اقدامات انجام‌شده و توضیحات نمونه...">${esc(j.notes)}</textarea></label></div></div><div class="form-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">انصراف</button><button type="submit" class="btn btn-primary">${icon('check',16)}${old?'ذخیره تغییرات':'ثبت جار'}</button></div></form>`;
+  openModal(old?'ویرایش مشخصات جار':'افزودن جار آزمایش',old?`${esc(old.code)} · ${esc(old.name)}`:'مشخصات نمونه و جایگاه آن را وارد کنید.',body,'modal-lg');
+  const form=$('#jarForm'),help=$('.field-help',form);
+  const explainSlot=()=>{const same=form.elements.cabinetId.value===j.cabinetId&&Number(form.elements.shelf.value)===j.shelf;form.elements.preferredSlot.value=same?(preset.slot??''):'';help.textContent=same&&(old||preset.slot!==undefined)?`جایگاه ${faNum(Number(old?old.slot:preset.slot)+1)} در این قفسه`:'جار در اولین جایگاه خالی قرار می‌گیرد.'};
+  form.elements.cabinetId.addEventListener('change',explainSlot);form.elements.shelf.addEventListener('change',explainSlot);explainSlot();
+}
+function openJarDetails(id){
+  const j=jarById(id);if(!j)return;const cab=cabinetById(j.cabinetId);drawerFocus=document.activeElement;
+  $('#drawerRoot').innerHTML=`<div class="drawer-backdrop" data-action="drawer-backdrop"><aside class="drawer" role="dialog" aria-modal="true" aria-label="مشخصات جار"><div class="drawer-head"><h2>مشخصات کامل جار</h2><button class="icon-btn" data-action="close-drawer" aria-label="بستن">${icon('x',18)}</button></div><div class="drawer-body"><div class="jar-detail-hero">${jarGraphic(j)}<div>${statusBadge(j.status)}<h3>${esc(j.name)}</h3><div class="jar-detail-code">${esc(j.code)}</div></div></div><div class="detail-grid"><div class="detail-item"><span>جایگاه</span><strong>${esc(cab?.name||'—')} · قفسه ${faNum(Number(j.shelf)+1)} · جایگاه ${faNum(Number(j.slot)+1)}</strong></div><div class="detail-item"><span>تاریخ کشت</span><strong>${formatDate(j.cultureDate)}</strong></div><div class="detail-item"><span>نام علمی / رقم</span><strong style="direction:ltr;display:block;text-align:right">${esc(j.species||'—')}</strong></div><div class="detail-item"><span>شماره پاساژ</span><strong>${esc(j.passage||'—')}</strong></div><div class="detail-item"><span>محیط کشت</span><strong>${esc(j.medium||'—')}</strong></div><div class="detail-item"><span>مدت از کشت</span><strong>${j.cultureDate?faNum(Math.max(0,Math.round((parseDate(isoDate(new Date()))-parseDate(j.cultureDate))/86400000)))+' روز':'—'}</strong></div></div><div class="detail-notes"><strong>یادداشت نمونه:</strong><br>${esc(j.notes||'یادداشتی برای این جار ثبت نشده است.')}</div><div class="drawer-actions"><button class="btn btn-primary" data-action="edit-jar" data-id="${j.id}">${icon('edit',15)}ویرایش</button><button class="btn btn-danger" data-action="delete-jar" data-id="${j.id}">${icon('trash',15)}حذف</button></div></div></aside></div>`;
+  syncBodyLock();setTimeout(()=>$('#drawerRoot button')?.focus(),50);
+}
+function openCabinetForm(){
+  openModal('افزودن کمد جدید','کمد جدید به‌صورت خودکار با سه قفسه ساخته می‌شود.',`<form id="cabinetForm" novalidate><div class="modal-body"><div class="form-grid"><label class="field"><span>نام کمد <b class="required">*</b></span><input name="name" placeholder="مثلاً کمد E" required><small class="field-error" data-error-for="name"></small></label><label class="field"><span>موقعیت</span><input name="location" placeholder="مثلاً ردیف شرقی"></label></div></div><div class="form-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">انصراف</button><button class="btn btn-primary" type="submit">ساخت کمد</button></div></form>`);
+}
+function ingredientRow(ing={name:'',amount:'',unit:'g/L'}){return `<div class="ingredient-row"><input data-ing="name" value="${esc(ing.name)}" placeholder="نام ماده" aria-label="نام جزء"><input data-ing="amount" type="number" min="0" step="any" value="${esc(ing.amount)}" placeholder="مقدار" aria-label="مقدار"><select data-ing="unit" aria-label="واحد">${['g/L','mg/L','mL/L','g','mg','mL'].map(u=>`<option ${ing.unit===u?'selected':''}>${u}</option>`).join('')}</select><button type="button" class="remove-ingredient" data-action="remove-ingredient" aria-label="حذف جزء">${icon('x',14)}</button></div>`}
+function openMediaForm(id=''){
+  const old=state.media.find(m=>m.id===id),m=old||{name:'',label:'',volume:'',jars:'',date:isoDate(new Date()),notes:'',ingredients:[{name:'',amount:'',unit:'g/L'}]};
+  const body=`<form id="mediaForm" novalidate><div class="modal-body"><input type="hidden" name="id" value="${esc(id)}"><div class="form-grid"><label class="field span-2"><span>نام محیط کشت <b class="required">*</b></span><input name="name" value="${esc(m.name)}" placeholder="مثلاً محیط MS رشد رویشی" required><small class="field-error" data-error-for="name"></small></label><label class="field"><span>لیبل اختصاصی <b class="required">*</b></span><input name="label" value="${esc(m.label)}" placeholder="MS-BAP-01" style="direction:ltr" required><small class="field-error" data-error-for="label"></small></label><label class="field"><span>تاریخ تهیه</span><input type="date" name="date" value="${esc(m.date)}"></label><label class="field"><span>حجم تهیه‌شده (لیتر)</span><input type="number" min="0" step="any" name="volume" value="${esc(m.volume)}" placeholder="4"><small class="field-error" data-error-for="volume"></small></label><label class="field"><span>تعداد جار تهیه‌شده</span><input type="number" min="0" step="1" name="jars" value="${esc(m.jars)}" placeholder="80"><small class="field-error" data-error-for="jars"></small></label><div class="span-2"><span class="field-label">اجزای محیط کشت <b class="required">*</b></span><div class="ingredient-editor" id="ingredientEditor">${m.ingredients.map(ingredientRow).join('')}</div><small class="field-error" data-error-for="ingredients"></small><button type="button" class="btn btn-soft btn-sm" style="margin-top:9px" data-action="add-ingredient">${icon('plus',13)}افزودن جزء</button></div><label class="field span-2"><span>یادداشت تهیه</span><textarea name="notes" rows="3" placeholder="pH، مدت اتوکلاو، شرایط نگهداری و سایر نکات...">${esc(m.notes)}</textarea></label></div></div><div class="form-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">انصراف</button><button type="submit" class="btn btn-primary">${icon('check',16)}${old?'ذخیره تغییرات':'ثبت محیط کشت'}</button></div></form>`;
+  openModal(old?'ویرایش محیط کشت':'ثبت محیط کشت جدید','اجزا و لیبل را ثبت کنید و حجم به لیتر یا تعداد جار را وارد کنید.',body,'modal-lg');
+}
+function confirmAction(title,text,callback){
+  pendingConfirm=callback;
+  openModal(title,'',`<div class="modal-body"><div class="confirm-icon">${icon('alert',25)}</div><p class="confirm-text">${text}</p></div><div class="form-actions"><button class="btn btn-secondary" data-action="close-modal">انصراف</button><button class="btn btn-danger" data-action="confirm-yes">تأیید و حذف</button></div>`,'modal-sm');
+}
+function clearFormErrors(form){$$('.invalid',form).forEach(el=>el.classList.remove('invalid'));$$('.field-error',form).forEach(el=>el.textContent='')}
+function fieldError(form,name,message){const field=form.elements[name];if(field&&field.classList)field.classList.add('invalid');const err=$(`[data-error-for="${name}"]`,form);if(err)err.textContent=message}
+function exportTimeCSV(){
+  const dates=weekDates(weekCursor),rows=[['روز','تاریخ','ساعت شروع','ساعت پایان','مجموع دقیقه','مجموع ساعت']];
+  dates.forEach((d,i)=>{const iso=isoDate(d),e=state.timeEntries[iso]||{},mins=durationInfo(e).mins;rows.push([dayNames[i],iso,e.start||'',e.end||'',mins,clockMinutes(mins)])});
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`working-hours-${isoDate(dates[0])}.csv`);showToast('خروجی CSV هفته آماده شد');
+}
+function printLabel(id){
+  const m=state.media.find(x=>x.id===id);if(!m)return;
+  $('#printArea').innerHTML=`<div class="print-label-card"><div class="print-label-head"><strong>کشت‌گاه</strong><strong>${esc(m.label)}</strong></div><h1>${esc(m.name)}</h1><p>تاریخ تهیه: ${formatDate(m.date)}</p><p>حجم: ${faNum(m.volume)} لیتر &nbsp; | &nbsp; تعداد: ${faNum(m.jars)} جار</p><table><tbody>${m.ingredients.map(x=>`<tr><td>${esc(x.name)}</td><td>${faNum(x.amount)} ${esc(x.unit)}</td></tr>`).join('')}</tbody></table></div>`;
+  document.body.classList.add('print-label');window.print();setTimeout(()=>document.body.classList.remove('print-label'),700);
+}
+function openSettings(){
+  openModal('داده‌ها و پشتیبان‌گیری','اطلاعات شما به‌صورت محلی و خودکار در مرورگر ذخیره می‌شود.',`<div class="modal-body"><div class="settings-section"><h3>دریافت پروژه Next.js</h3><p>فایل ZIP شامل پروژه Next.js، رابط کامل و یک نسخه از داده‌های فعلی شماست.</p><div class="settings-actions"><button class="btn btn-primary" data-action="download-project">${icon('download',15)}دریافت فایل ZIP</button></div></div><div class="settings-section"><h3>پشتیبان‌گیری از داده‌ها</h3><p>برای انتقال اطلاعات به مرورگر دیگر، فایل JSON بگیرید یا نسخه قبلی را بازیابی کنید.</p><div class="settings-actions"><button class="btn btn-secondary" data-action="download-json">${icon('export',15)}دریافت JSON</button><label class="btn btn-secondary">${icon('upload',15)}بازیابی JSON<input id="importJSON" type="file" accept="application/json" hidden></label></div></div><div class="settings-section"><h3 style="color:var(--danger)">بازنشانی اطلاعات</h3><p>تمام تغییرات حذف و داده‌های نمونه اولیه بازیابی می‌شوند.</p><button class="btn btn-danger" data-action="reset-data">بازنشانی به داده‌های نمونه</button></div></div>`,'modal-sm');
+}
+function closeSidebar(){const side=$('#sidebar'),wasOpen=side.classList.contains('open');side.classList.remove('open');$('.sidebar-overlay')?.remove();$('.mobile-menu').setAttribute('aria-expanded','false');syncBodyLock();if(wasOpen&&window.innerWidth<=1000)$('.mobile-menu').focus({preventScroll:true})}
+function toggleSidebar(){const side=$('#sidebar');if(side.classList.contains('open'))return closeSidebar();side.classList.add('open');$('.mobile-menu').setAttribute('aria-expanded','true');const o=document.createElement('div');o.className='sidebar-overlay';o.dataset.action='close-sidebar';document.body.appendChild(o);syncBodyLock();requestAnimationFrame(()=>$('.side-nav .active')?.focus({preventScroll:true}))}
+window.addEventListener('resize',()=>{if(window.innerWidth>1000&&$('#sidebar').classList.contains('open'))closeSidebar()});
+function closeSearch(){$('#searchResults').hidden=true}
+function globalSearchResults(query){
+  const q=query.trim().toLowerCase(),box=$('#searchResults');if(q.length<2){box.hidden=true;return}
+  const results=[
+    ...state.jars.filter(j=>(j.name+' '+j.code+' '+j.species).toLowerCase().includes(q)).slice(0,4).map(j=>({type:'jar',id:j.id,title:j.name,sub:`جار ${j.code} · ${cabinetById(j.cabinetId)?.name||''}`,icon:'jar'})),
+    ...state.media.filter(m=>(m.name+' '+m.label).toLowerCase().includes(q)).slice(0,3).map(m=>({type:'media',id:m.id,title:m.name,sub:`محیط کشت · ${m.label}`,icon:'flask'})),
+    ...state.observations.filter(o=>(o.title+' '+o.text).toLowerCase().includes(q)).slice(0,3).map(o=>({type:'observation',id:o.id,title:o.title,sub:`یادداشت · ${formatDate(o.date,{day:'numeric',month:'long'})}`,icon:'note'}))
+  ].slice(0,8);
+  box.innerHTML=results.length?results.map(r=>`<button class="search-result" data-action="search-go" data-type="${r.type}" data-id="${r.id}"><span class="search-result-icon">${icon(r.icon,16)}</span><span><span class="search-result-title">${esc(r.title)}</span><span class="search-result-sub" style="display:block">${esc(r.sub)}</span></span></button>`).join(''):'<div class="search-empty">موردی مطابق جست‌وجوی شما پیدا نشد.</div>';box.hidden=false;
+}
+const crcTable=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;table[n]=c>>>0}return table})();
+function crc32(buf){let c=0xffffffff;for(let i=0;i<buf.length;i++)c=crcTable[(c^buf[i])&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function makeZip(files){
+  const encoder=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const now=new Date(),dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2),dosDate=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  files.forEach(file=>{
+    const name=encoder.encode(file.name),data=typeof file.content==='string'?encoder.encode(file.content):file.content,crc=crc32(data);
+    const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x800,true);lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lh.set(name,30);chunks.push(lh,data);
+    const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);ch.set(name,46);central.push(ch);offset+=lh.length+data.length;
+  });
+  const centralSize=central.reduce((s,c)=>s+c.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,end],{type:'application/zip'});
+}
+function exportedHTML(){
+  const open='<script type="application/json" id="embedded-data">',start=PROJECT_HTML.indexOf(open);if(start<0)return PROJECT_HTML;
+  const contentStart=start+open.length,end=PROJECT_HTML.indexOf('</'+'script>',contentStart);if(end<0)return PROJECT_HTML;
+  const json=JSON.stringify(state).replace(/</g,'\\u003c');return PROJECT_HTML.slice(0,contentStart)+json+PROJECT_HTML.slice(end);
+}
+function downloadProject(){
+  const pkg={name:'keshtgah-grow-room',version:'1.0.0',private:true,scripts:{dev:'next dev',build:'next build',start:'next start'},dependencies:{next:'14.2.5',react:'18.3.1','react-dom':'18.3.1'}};
+  const html=exportedHTML(),bodyStart=html.indexOf('<body>')+6,scriptStart=html.indexOf('<script>',bodyStart),scriptEnd=html.lastIndexOf('</'+'script>');
+  const markup=html.slice(bodyStart,scriptStart),css=html.slice(html.indexOf('<style>')+7,html.indexOf('</style>'));
+  const source=html.slice(scriptStart+8,scriptEnd).trimStart(),runtime=source.slice(source.indexOf('\n')+1);
+  const page=`import Script from 'next/script';\n\nconst workspace = ${JSON.stringify(markup)};\n\nexport default function Home() {\n  return (\n    <>\n      <div id="workspace" dangerouslySetInnerHTML={{ __html: workspace }} />\n      <Script src="/lab.js" strategy="afterInteractive" />\n    </>\n  );\n}\n`;
+  const labScript='(() => {\nconst PROJECT_HTML = '+JSON.stringify(html)+';\n'+runtime+'\n})();\n';
+  const files=[
+    {name:'keshtgah-nextjs/package.json',content:JSON.stringify(pkg,null,2)},
+    {name:'keshtgah-nextjs/next.config.mjs',content:'/** @type {import(\'next\').NextConfig} */\nconst nextConfig = {};\nexport default nextConfig;\n'},
+    {name:'keshtgah-nextjs/app/layout.jsx',content:'import \'./globals.css\';\n\nexport const metadata = { title: \'کشت‌گاه | مدیریت اتاقک کشت\', description: \'مدیریت جارها، محیط‌های کشت و ساعت کاری\' };\n\nexport default function RootLayout({ children }) {\n  return <html lang="fa" dir="rtl"><body>{children}</body></html>;\n}\n'},
+    {name:'keshtgah-nextjs/app/page.jsx',content:page},
+    {name:'keshtgah-nextjs/app/globals.css',content:css+'\n@media print { body.print-label > #workspace {display:block!important} body.print-label #workspace > :not(#printArea) {display:none!important} }\n'},
+    {name:'keshtgah-nextjs/public/lab.js',content:labScript},
+    {name:'keshtgah-nextjs/public/index.html',content:html},
+    {name:'keshtgah-nextjs/public/data/lab-data.json',content:JSON.stringify(state,null,2)},
+    {name:'keshtgah-nextjs/.gitignore',content:'node_modules\n.next\nout\n.DS_Store\n'},
+    {name:'keshtgah-nextjs/README.md',content:'# کشت‌گاه\n\nپروژه Next.js مدیریت اتاقک کشت، شامل کمدها و جارها، ساعت کاری هفتگی و ماهانه، فرمول محیط‌های کشت و مشاهدات روزانه.\n\n## اجرا\n\n1. `npm install`\n2. `npm run dev`\n3. آدرس `http://localhost:3000` را باز کنید.\n\nصفحه اصلی در `app/page.jsx`، سبک‌ها در `app/globals.css` و منطق تعاملی در `public/lab.js` قرار دارند. تغییرات در localStorage مرورگر ذخیره می‌شوند. نسخه مستقل `public/index.html` نیز بدون نصب اجرا می‌شود.\n\nاین بسته شامل داده‌های فعلی شما در فایل‌های پروژه و نسخه JSON در `public/data/lab-data.json` است. بسته را خصوصی نگه دارید و پیش از انتشار عمومی، اطلاعات آزمایشگاه را حذف کنید.\n'}
+  ];
+  downloadBlob(makeZip(files),'keshtgah-nextjs.zip');showToast('فایل ZIP پروژه Next.js آماده دریافت است');
+}
+document.addEventListener('click',e=>{
+  const trigger=e.target.closest('[data-view],[data-action]');
+  if(!e.target.closest('.global-search'))closeSearch();
+  if(!e.target.closest('#notifBtn')&&!e.target.closest('#notifPopover'))$('#notifPopover').hidden=true;
+  if(!trigger)return;
+  if(trigger.dataset.view){navigate(trigger.dataset.view);return}
+  const a=trigger.dataset.action,id=trigger.dataset.id;
+  switch(a){
+    case'toggle-sidebar':toggleSidebar();break;case'close-sidebar':closeSidebar();break;
+    case'notifications':$('#notifPopover').hidden=!$('#notifPopover').hidden;break;
+    case'add-jar':openJarForm('',{cabinet:trigger.dataset.cabinet||selectedCabinet,shelf:trigger.dataset.shelf,slot:trigger.dataset.slot});break;
+    case'view-jar':openJarDetails(id);break;
+    case'edit-jar':closeDrawer();openJarForm(id);break;
+    case'delete-jar':{const j=jarById(id);closeDrawer();confirmAction('حذف جار آزمایش',`جار «${esc(j.name)}» با کد ${esc(j.code)} حذف شود؟ این عمل قابل بازگشت نیست.`,()=>{state.jars=state.jars.filter(x=>x.id!==id);saveState();render();showToast('جار حذف شد')});break}
+    case'open-cabinet':selectedCabinet=id;navigate('cabinets');break;
+    case'select-cabinet':{selectedCabinet=id;const fromKeyboard=e.detail===0;render();if(fromKeyboard)$('.cabinet-tab.active')?.focus({preventScroll:true});break}
+    case'add-cabinet':openCabinetForm();break;
+    case'close-modal':closeModal();break;
+    case'backdrop-close':if(e.target===trigger)closeModal();break;
+    case'close-drawer':closeDrawer();break;
+    case'drawer-backdrop':if(e.target===trigger)closeDrawer();break;
+    case'confirm-yes':{const fn=pendingConfirm;closeModal();if(fn)fn();break}
+    case'week-prev':weekCursor=addDays(weekCursor,-7);render();break;
+    case'week-next':weekCursor=addDays(weekCursor,7);render();break;
+    case'week-current':weekCursor=new Date();render();break;
+    case'clear-time':delete state.timeEntries[trigger.dataset.date];saveState();render();showToast('ساعت کاری روز پاک شد');break;
+    case'export-time':exportTimeCSV();break;
+    case'add-media':openMediaForm();break;
+    case'edit-media':openMediaForm(id);break;
+    case'select-media':{selectedMedia=id;const pos=$('#mediaList').scrollTop;$('#mediaList').innerHTML=mediaListHTML();$('#mediaList').scrollTop=pos;$('#mediaDetail').innerHTML=mediaDetailHTML(state.media.find(m=>m.id===id));if(e.detail===0)$('#mediaList .active')?.focus({preventScroll:true});if(window.innerWidth<=760)$('#mediaDetail').scrollIntoView({behavior:'smooth',block:'start'});break}
+    case'select-media-dashboard':selectedMedia=id;mediaQuery='';navigate('media');break;
+    case'delete-media':{const m=state.media.find(x=>x.id===id);confirmAction('حذف محیط کشت',`محیط «${esc(m.name)}» و تمام اجزای ثبت‌شده آن حذف شود؟`,()=>{state.media=state.media.filter(x=>x.id!==id);selectedMedia=state.media[0]?.id||'';saveState();render();showToast('محیط کشت حذف شد')});break}
+    case'add-ingredient':$('#ingredientEditor').insertAdjacentHTML('beforeend',ingredientRow());$$('#ingredientEditor input').at(-1)?.focus();break;
+    case'remove-ingredient':trigger.closest('.ingredient-row').remove();break;
+    case'print-label':printLabel(id);break;
+    case'new-observation':selectedObservation=null;if(currentView!=='observations')navigate('observations');else{render();setTimeout(()=>$('[name=title]',$('#observationForm'))?.focus(),30)}break;
+    case'edit-observation':selectedObservation=id;if(currentView!=='observations'){observationQuery='';navigate('observations')}else{render();if(window.innerWidth<=1000)window.scrollTo({top:0,behavior:'smooth'});if(e.detail===0)$('#observationForm [name=title]')?.focus({preventScroll:true})}break;
+    case'delete-observation':{e.stopPropagation();confirmAction('حذف مشاهده','این یادداشت برای همیشه از دفتر مشاهدات حذف شود؟',()=>{state.observations=state.observations.filter(o=>o.id!==id);if(selectedObservation===id)selectedObservation=null;saveState();render();showToast('یادداشت حذف شد')});break}
+    case'download-project':downloadProject();break;
+    case'settings':closeSidebar();openSettings();break;
+    case'download-json':downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'}),'keshtgah-backup.json');showToast('نسخه پشتیبان JSON آماده شد');break;
+    case'reset-data':confirmAction('بازنشانی اطلاعات','تمام داده‌های فعلی حذف و اطلاعات نمونه اولیه جایگزین می‌شوند. بهتر است ابتدا نسخه پشتیبان بگیرید.',()=>{state=createSeed();selectedCabinet=state.cabinets[0].id;selectedMedia=state.media[0].id;selectedObservation=null;saveState();render();showToast('داده‌های نمونه بازیابی شد')});break;
+    case'search-go':closeSearch();$('#globalSearch').value='';if(trigger.dataset.type==='jar'){const j=jarById(id);selectedCabinet=j.cabinetId;navigate('cabinets');setTimeout(()=>openJarDetails(id),100)}else if(trigger.dataset.type==='media'){selectedMedia=id;navigate('media')}else{selectedObservation=id;navigate('observations')}break;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.matches('.time-input')){
+    const date=e.target.dataset.date,field=e.target.dataset.field,entry=state.timeEntries[date]||{start:'',end:''};entry[field]=e.target.value;
+    if(!entry.start&&!entry.end)delete state.timeEntries[date];else state.timeEntries[date]=entry;
+    const saved=saveState();updateTimeView();const save=$('#autosave');if(save){save.textContent=saved?'ذخیره شد':'در مرورگر ذخیره نشد';if(saved)setTimeout(()=>{if(save.isConnected&&!storageFailed)save.textContent='ذخیره خودکار فعال است'},1500)}
+  }
+  if(e.target.id==='importJSON'){
+    const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{state=normalizeState(JSON.parse(reader.result));selectedCabinet=state.cabinets[0]?.id||'';selectedMedia=state.media[0]?.id||'';selectedObservation=null;saveState();closeModal();render();showToast('اطلاعات با موفقیت بازیابی شد')}catch(err){showToast('فایل پشتیبان معتبر نیست','error')}};reader.readAsText(file);
+  }
+});
+function updateTimeView(){
+  const dates=weekDates(weekCursor);dates.forEach(d=>{const iso=isoDate(d),entry=state.timeEntries[iso],info=durationInfo(entry),cell=$(`#total-${iso}`);if(!cell)return;cell.classList.toggle('empty',!info.mins);cell.innerHTML=info.error?'<span class="time-error">زمان نامعتبر</span>':info.mins?formatMinutes(info.mins)+(info.overnight?'<span class="overnight-label">پایان در روز بعد</span>':''):'—';$$(`.time-input[data-date="${iso}"]`).forEach(inp=>{inp.classList.toggle('invalid',info.error);inp.setAttribute('aria-invalid',String(info.error))});const clear=$('[data-action="clear-time"]',cell.closest('tr'));clear.disabled=!entry?.start&&!entry?.end});
+  const month=monthMinutes(weekCursor),week=totalMinutesFor(dates),days=monthDays(weekCursor),avg=days?Math.round(month/days):0;
+  if($('#monthTotalNote'))$('#monthTotalNote').textContent=formatMinutes(month)+' ثبت‌شده';
+  if($('#monthTotal'))$('#monthTotal').innerHTML=`${clockMinutes(month)} <span class="stat-unit">ساعت</span>`;if($('#monthDays'))$('#monthDays').innerHTML=`${faNum(days)} <span class="stat-unit">روز</span>`;if($('#monthAverage'))$('#monthAverage').innerHTML=`${clockMinutes(avg)} <span class="stat-unit">ساعت</span>`;if($('#weekTotal'))$('#weekTotal').textContent=formatMinutes(week);if($('#weekFooterTotal'))$('#weekFooterTotal').textContent=formatMinutes(week);
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='globalSearch')globalSearchResults(e.target.value);
+  if(e.target.id==='mediaSearch'){mediaQuery=e.target.value;$('#mediaList').innerHTML=mediaListHTML()}
+  if(e.target.id==='observationSearch'){observationQuery=e.target.value;$('#observationList').innerHTML=observationListHTML()}
+});
+document.addEventListener('submit',e=>{
+  const form=e.target;if(!['jarForm','cabinetForm','mediaForm','observationForm'].includes(form.id))return;e.preventDefault();clearFormErrors(form);const data=Object.fromEntries(new FormData(form));
+  if(form.id==='jarForm'){
+    let valid=true;if(!data.name.trim()){fieldError(form,'name','نام نمونه را وارد کنید.');valid=false}if(!data.code.trim()){fieldError(form,'code','کد جار الزامی است.');valid=false}else if(state.jars.some(j=>j.code.toLowerCase()===data.code.trim().toLowerCase()&&j.id!==data.id)){fieldError(form,'code','این کد قبلاً برای جار دیگری ثبت شده است.');valid=false}if(!valid)return;
+    const shelf=Number(data.shelf),old=jarById(data.id);let slot=old&&old.cabinetId===data.cabinetId&&old.shelf===shelf?old.slot:Number(data.preferredSlot);
+    const occupied=(s)=>state.jars.some(j=>j.cabinetId===data.cabinetId&&j.shelf===shelf&&j.slot===s&&j.id!==data.id);
+    if(!Number.isInteger(slot)||slot<0||slot>5||occupied(slot))slot=[0,1,2,3,4,5].find(s=>!occupied(s));
+    if(slot===undefined){showToast('این قفسه ظرفیت خالی ندارد','error');return}
+    const values={name:data.name.trim(),code:data.code.trim(),species:data.species.trim(),medium:data.medium.trim(),cultureDate:data.cultureDate,passage:data.passage.trim(),status:data.status,notes:data.notes.trim(),cabinetId:data.cabinetId,shelf,slot};
+    if(old)Object.assign(old,values);else state.jars.push({id:uid('jar'),...values});selectedCabinet=data.cabinetId;saveState();closeModal();navigate('cabinets');showToast(old?'مشخصات جار به‌روزرسانی شد':'جار جدید در قفسه ثبت شد');
+  }
+  if(form.id==='cabinetForm'){
+    if(!data.name.trim()){fieldError(form,'name','نام کمد را وارد کنید.');return}const id=uid('cab');state.cabinets.push({id,name:data.name.trim(),location:data.location.trim()||'بدون موقعیت'});selectedCabinet=id;saveState();closeModal();render();showToast('کمد با سه قفسه ساخته شد');
+  }
+  if(form.id==='mediaForm'){
+    let valid=true;if(!data.name.trim()){fieldError(form,'name','نام محیط کشت را وارد کنید.');valid=false}if(!data.label.trim()){fieldError(form,'label','لیبل اختصاصی را وارد کنید.');valid=false}else if(state.media.some(m=>m.label.toLowerCase()===data.label.trim().toLowerCase()&&m.id!==data.id)){fieldError(form,'label','این لیبل قبلاً استفاده شده است.');valid=false}
+    const volume=data.volume===''?'':Number(data.volume),jars=data.jars===''?'':Number(data.jars);
+    if(form.elements.volume.validity.badInput||(volume!==''&&(!Number.isFinite(volume)||volume<0))){fieldError(form,'volume','حجم معتبر وارد کنید.');valid=false}
+    if(form.elements.jars.validity.badInput||(jars!==''&&(!Number.isSafeInteger(jars)||jars<0))){fieldError(form,'jars','تعداد جار باید عدد صحیح و نامنفی باشد.');valid=false}
+    if(!(volume>0||jars>0)){fieldError(form,'volume','حجم یا تعداد جار را بیشتر از صفر وارد کنید.');valid=false}
+    const ingredients=[];
+    for(const row of $$('.ingredient-row',form)){
+      const name=$('[data-ing=name]',row).value.trim(),field=$('[data-ing=amount]',row),value=field.value;
+      if(!name&&!value&&!field.validity.badInput)continue;
+      if(!name||!value||!field.validity.valid||!Number.isFinite(Number(value))){fieldError(form,'ingredients','نام و مقدار نامنفی هر جزء را کامل وارد کنید.');valid=false;continue}
+      ingredients.push({name,amount:Number(value),unit:$('[data-ing=unit]',row).value});
+    }
+    if(!ingredients.length){fieldError(form,'ingredients','حداقل یک جزء با نام و مقدار معتبر اضافه کنید.');valid=false}if(!valid){$('.invalid,.field-error:not(:empty)',form)?.scrollIntoView({block:'center'});return}
+    const old=state.media.find(m=>m.id===data.id),values={name:data.name.trim(),label:data.label.trim(),date:data.date||isoDate(new Date()),volume,jars,notes:data.notes.trim(),ingredients};
+    if(old){state.jars.forEach(j=>{if(j.medium===old.label)j.medium=values.label});Object.assign(old,values);selectedMedia=old.id}else{const newId=uid('med');state.media.push({id:newId,...values});selectedMedia=newId}mediaQuery='';saveState();closeModal();navigate('media');showToast(old?'محیط کشت به‌روزرسانی شد':'محیط کشت جدید ثبت شد');
+  }
+  if(form.id==='observationForm'){
+    let valid=true;if(!data.date){fieldError(form,'date','تاریخ را انتخاب کنید.');valid=false}if(!data.title.trim()){fieldError(form,'title','عنوان مشاهده را وارد کنید.');valid=false}if(!data.text.trim()){fieldError(form,'text','شرح مشاهده نمی‌تواند خالی باشد.');valid=false}if(!valid)return;
+    const old=state.observations.find(o=>o.id===data.id),values={date:data.date,title:data.title.trim(),category:data.category,jarId:data.jarId,text:data.text.trim()};
+    if(old)Object.assign(old,values);else{selectedObservation=uid('obs');state.observations.push({id:selectedObservation,...values})}if(old)selectedObservation=old.id;saveState();render();showToast(old?'تغییرات یادداشت ذخیره شد':'مشاهده روزانه ثبت شد');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!document.body.classList.contains('no-scroll')&&window.innerWidth>760&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#globalSearch')?.focus()}
+  if(e.key==='Tab'&&$('#sidebar').classList.contains('open')&&!$('#modalRoot').children.length){const controls=$$('#sidebar button:not([disabled])'),first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+  if(e.key==='Escape'){if($('#modalRoot').children.length)closeModal();else if($('#drawerRoot').children.length)closeDrawer();else{closeSearch();$('#notifPopover').hidden=true;closeSidebar()}}
+  if(e.key==='Tab'&&($('#modalRoot').children.length||$('#drawerRoot').children.length)){
+    const root=$('#modalRoot').children.length?$('#modalRoot'):$('#drawerRoot'),focusable=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]',root).filter(x=>x.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.matches('.cabinet-tab')){e.preventDefault();const tabs=$$('.cabinet-tab',e.target.parentElement),i=tabs.indexOf(e.target),next=tabs[(i+(e.key==='ArrowLeft'?1:-1)+tabs.length)%tabs.length];next.click()}
+});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-label'));
+$('.mobile-menu').setAttribute('aria-controls','sidebar');$('.mobile-menu').setAttribute('aria-expanded','false');
+hydrateIcons();render();
+</script></body></html>
